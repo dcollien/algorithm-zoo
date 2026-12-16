@@ -3,6 +3,7 @@ import type { NodeSet } from "./nodeSets";
 
 interface Path {
   cost: number;
+  rank: number;
   previous?: GraphNode;
 }
 
@@ -22,25 +23,18 @@ export enum Status {
   Goal = "goal",
 }
 
-function getPathNodes(destination: GraphNode, paths: Map<GraphNode, Path>) {
-  // Returns an array of nodes from the start node (included) to the destination node
-  // The start node is defined as a node with "previous" set to undefined,
-  // or a node whose "previous" does not exist in "paths"
+function getPathNodes(
+  destination: GraphNode | null,
+  paths: Map<GraphNode, Path>,
+) {
+  // Returns the nodes from the start node (included) to the destination node,
+  // by following each node's "previous" link back to the start.
   const nodes: GraphNode[] = [];
-  let current: GraphNode = destination;
+  let current = destination;
 
-  while (paths.has(current)) {
+  while (current && paths.has(current)) {
     nodes.unshift(current);
-    const node = paths.get(current)!;
-    if (node.previous !== undefined) {
-      current = node.previous;
-    } else {
-      break;
-    }
-  }
-
-  if (current !== undefined) {
-    nodes.unshift(current);
+    current = paths.get(current)!.previous ?? null;
   }
 
   return nodes;
@@ -74,6 +68,8 @@ export function* search(
 ): Generator<SearchStepResult> {
   const paths = new Map<GraphNode, Path>();
   const closedSet = new Set<GraphNode>();
+  let current: GraphNode | null = null;
+  let currentPath: Path | undefined;
 
   const stepResult = (
     status: Status,
@@ -99,10 +95,8 @@ export function* search(
   openSet.insert(start, 0);
   yield stepResult(Status.InitOpenSet, {});
 
-  let current = start;
-  let currentPath: Path | undefined = {
-    cost: 0,
-  };
+  current = start;
+  currentPath = { cost: 0, rank: 0 };
   paths.set(current, currentPath);
 
   yield stepResult(Status.InitCurrentNode, {});
@@ -123,13 +117,12 @@ export function* search(
     closedSet.add(current);
     yield stepResult(Status.TakeFromOpenSet, {});
 
-    const neighbours = expandNode ? expandNode(current) : current.edges || [];
+    const neighbours = expandNode ? expandNode(current) : (current.edges ?? []);
     yield stepResult(Status.Expand, { neighbours });
 
     for (const edge of neighbours) {
       const neighbour = edge.destination;
-      const edgeCost = edge.weight !== undefined ? edge.weight : 1;
-      const pathCost = (currentPath?.cost || 0) + edgeCost;
+      const pathCost = (currentPath?.cost ?? 0) + (edge.weight ?? 1);
       const rank = calculateRank
         ? calculateRank(neighbour, pathCost)
         : pathCost;
@@ -138,13 +131,21 @@ export function* search(
 
       if (existingPathToNeighbour !== undefined) {
         // another path to this neighbour was previously opened
-        if (openSet.decreaseRankTo && pathCost < existingPathToNeighbour.cost) {
-          // update the path, as this set supports decreasing ranks,
-          // and the new path has a lower cost
+        if (openSet.decreaseRankTo && rank < existingPathToNeighbour.rank) {
+          // this set supports ranking, and the new path ranks better:
+          // switch the neighbour over to the new path
           existingPathToNeighbour.cost = pathCost;
+          existingPathToNeighbour.rank = rank;
           existingPathToNeighbour.previous = current;
-          // change the rank in the queue (if supported)
-          openSet.decreaseRankTo(neighbour, rank);
+
+          if (closedSet.has(neighbour)) {
+            // it was already expanded via a worse path; re-open it so
+            // the improvement carries through to its neighbours
+            closedSet.delete(neighbour);
+            openSet.insert(neighbour, rank);
+          } else {
+            openSet.decreaseRankTo(neighbour, rank);
+          }
 
           yield stepResult(Status.BetterNeighbour, {
             neighbours,
@@ -163,6 +164,7 @@ export function* search(
         openSet.insert(neighbour, rank);
         paths.set(neighbour, {
           cost: pathCost,
+          rank,
           previous: current,
         });
 

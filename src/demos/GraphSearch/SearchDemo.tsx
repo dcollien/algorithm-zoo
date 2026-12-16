@@ -123,8 +123,7 @@ const DESCRIPTIONS = {
     graphDesc: React.ReactNode,
   ) => (
     <>
-      Finding the lowest-cost path {pathDesc} using using Uniform Cost Search.
-      Search.
+      Finding the lowest-cost path {pathDesc} using Uniform Cost Search.
       <br />
       The neighbouring nodes are added to a <em>priority queue</em> where they
       are then visited in order of the lowest cost path to the starting node.
@@ -139,7 +138,6 @@ const DESCRIPTIONS = {
   ) => (
     <>
       Finding any path {pathDesc} using Best-First Search (Greedy Search).
-      Search.
       <br />
       The neighbouring nodes are added to a <em>priority queue</em> where they
       are then visited in an order determined by a heuristic.
@@ -153,9 +151,9 @@ const DESCRIPTIONS = {
     graphDesc: React.ReactNode,
   ) => (
     <>
-      Finding the lowest-cost path {pathDesc} using using A* Search. Search.
+      Finding the lowest-cost path {pathDesc} using A* Search.
       <br />
-      When a node is expended, the neighbouring nodes are added to a{" "}
+      When a node is expanded, the neighbouring nodes are added to a{" "}
       <em>priority queue</em> where they are then visited in order, ranked by
       (lowest cost path to the starting node) + (a heuristic).
       <br />

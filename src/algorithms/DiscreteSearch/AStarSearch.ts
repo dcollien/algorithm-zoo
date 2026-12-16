@@ -59,7 +59,7 @@ export const AStarSearch: ISearch = {
     const prioritySet = new PriorityNodeSet();
 
     if (!heuristic) {
-      throw new Error("Best First Search requires a heuristic");
+      throw new Error("A* Search requires a heuristic");
     }
 
     const calculateRank = (node: GraphNode, pathCost: number) =>

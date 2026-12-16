@@ -20,7 +20,7 @@ const b: DrawnGraphNode = {
 const c: DrawnGraphNode = {
   label: "C",
   x: b.x,
-  y: b.x + 100,
+  y: b.y + 100,
   edges: [],
 };
 
