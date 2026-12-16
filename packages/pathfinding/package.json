@@ -12,14 +12,11 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@ariakit/react": "^0.4.44",
+    "@algorithm-zoo/ui": "^0.2.0",
     "@emotion/css": "^11.13.5",
-    "@fortawesome/fontawesome-svg-core": "^7.3.1",
-    "@fortawesome/free-solid-svg-icons": "^7.3.1",
-    "@fortawesome/react-fontawesome": "^3.5.0",
+    "@tabler/icons-react": "^3.59.0",
     "@tyriar/fibonacci-heap": "^2.0.9",
     "mermaid": "^12.4.1",
-    "milligram": "^1.4.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

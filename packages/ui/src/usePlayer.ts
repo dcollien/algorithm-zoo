@@ -8,6 +8,7 @@ interface IPlayerOptions {
   // Milliseconds between steps when playing slowly / quickly
   slowInterval: number;
   fastInterval: number;
+  initiallyFast?: boolean;
 }
 
 // Play/pause/speed state for stepping through an algorithm on a timer.
@@ -16,9 +17,10 @@ export const usePlayer = ({
   canStep,
   slowInterval,
   fastInterval,
+  initiallyFast = false,
 }: IPlayerOptions) => {
   const [wantsToPlay, setWantsToPlay] = useState(false);
-  const [isFast, setIsFast] = useState(false);
+  const [isFast, setIsFast] = useState(initiallyFast);
 
   // Stop (rather than pause) when the algorithm finishes, so a later reset
   // doesn't start playing again by itself.

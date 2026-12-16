@@ -11,7 +11,7 @@ vi.mock("../../components/Mermaid/Mermaid", () => ({
 }));
 
 const highlightedStep = () =>
-  screen.getByTestId("flowchart").textContent?.match(/style (\w+) stroke/)?.[1];
+  screen.getByTestId("flowchart").textContent?.match(/style (\w+) fill/)?.[1];
 
 const button = (name: string) => screen.getByRole("button", { name });
 
@@ -58,15 +58,15 @@ describe.each([
     expect(highlightedStep()).toBe("initOpenSet");
   });
 
-  it("starts over when the goal is changed", () => {
+  it("starts over when the goal is changed", async () => {
+    vi.useRealTimers();
     render(<Demos demo={demo} />);
     fireEvent.click(button("Step"));
     fireEvent.click(button("Step"));
     expect(highlightedStep()).toBe("initCurrentNode");
 
-    fireEvent.change(screen.getByLabelText("Goal Node"), {
-      target: { value: "B" },
-    });
+    fireEvent.click(screen.getByRole("button", { name: /Goal/ }));
+    fireEvent.click(await screen.findByRole("option", { name: "B" }));
     expect(highlightedStep()).toBe("start");
   });
 });

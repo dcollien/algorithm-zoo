@@ -2,57 +2,64 @@ import { css } from "@emotion/css";
 import { demos, sections } from "./demoList";
 
 const pageCss = css`
-  max-width: 960px;
+  max-width: 1040px;
   margin: 0 auto;
-  padding: 2rem 1rem 4rem;
+  padding: 40px 16px 64px;
 
   h1 {
-    margin-bottom: 0.25rem;
+    font-size: 2.2rem;
+    letter-spacing: -0.01em;
   }
 
   h2 {
-    font-size: 2rem;
-    margin: 2.5rem 0 1rem;
+    font-size: 1.15rem;
+    margin: 36px 0 12px;
   }
 `;
 
 const introCss = css`
-  font-size: 1.8rem;
-  color: #606c76;
+  font-size: 1.15rem;
+  color: var(--az-muted);
+  max-width: 60ch;
+  margin-top: 8px;
 `;
 
 const gridCss = css`
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
 `;
 
 const cardCss = css`
-  display: block;
-  border: 1px solid #ddd;
-  border-radius: 6px;
-  padding: 1.2rem 1.4rem;
-  color: inherit;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border: 1px solid var(--az-border);
+  border-radius: var(--az-radius);
+  padding: 14px 16px;
+  color: var(--az-text);
+  text-decoration: none;
   transition:
     border-color 0.15s,
-    box-shadow 0.15s;
+    box-shadow 0.15s,
+    transform 0.15s;
 
   &:hover,
   &:focus-visible {
-    border-color: #9b4dca;
-    box-shadow: 0 2px 8px rgba(155, 77, 202, 0.15);
-    color: inherit;
+    border-color: var(--az-accent);
+    box-shadow: var(--az-shadow);
+    color: var(--az-text);
+    transform: translateY(-1px);
   }
 
   strong {
-    display: block;
-    color: #9b4dca;
-    margin-bottom: 0.4rem;
+    color: var(--az-accent-hover);
+    font-weight: 650;
   }
 
   span {
-    font-size: 1.4rem;
-    line-height: 1.5;
+    color: var(--az-muted);
+    font-size: 0.93rem;
   }
 `;
 
@@ -60,6 +67,10 @@ const codeCss = css`
   display: block;
   white-space: pre-wrap;
   word-break: break-all;
+  padding: 10px 12px;
+  border-radius: var(--az-radius-small);
+  background: var(--az-surface);
+  border: 1px solid var(--az-border);
 `;
 
 export const IndexPage = () => {
@@ -116,8 +127,12 @@ export const IndexPage = () => {
           a learner's maze as a post, and has a setup view (
           <code>maze/?setup</code>) for choosing which algorithms to offer.
         </p>
+        <p>
+          Each page takes its starting settings from the URL, for example the
+          example graph, start and goal:
+        </p>
         <code className={codeCss}>
-          {`<iframe src="${base}?demo=a-star-search" width="100%" height="900"></iframe>`}
+          {`<iframe src="${base}?demo=a-star-search&example=2&start=B&goal=J" width="100%" height="900"></iframe>`}
         </code>
       </section>
     </main>

@@ -96,7 +96,8 @@ const AnimatedCanvasInner = ({
     <canvas
       width={Math.round(width * pixelRatio)}
       height={Math.round(height * pixelRatio)}
-      style={{ width, height, ...style }}
+      // Draws at its natural size, scaling down to fit narrow containers
+      style={{ width: "100%", maxWidth: width, height: "auto", ...style }}
       ref={canvasRef}
       {...props}
     />

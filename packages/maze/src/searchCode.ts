@@ -72,7 +72,7 @@ while OPEN is not empty and the lowest rank item in OPEN is not the GOAL:
     if neighbor in OPEN and cost less than g(neighbor):
       remove neighbor from OPEN, because new path is better
     if neighbor in CLOSED and cost less than g(neighbor):
-      remove neighbor from CLOSED, in case heurstic isn't admissible
+      remove neighbor from CLOSED, in case heuristic isn't admissible
     if neighbour not in OPEN and neighbour not in CLOSED:
       set g(neighbour) to cost
       add neighbour to OPEN with rank g(neighbour) + h(neighbour)
@@ -206,7 +206,7 @@ while OPEN is not empty and not found:
       if neighbor in OPEN and cost less than g(neighbor):
         remove neighbor from OPEN, because new path is better
       if neighbor in CLOSED and cost less than g(neighbor):
-        remove neighbor from CLOSED, in case heurstic isn't admissible
+        remove neighbor from CLOSED, in case heuristic isn't admissible
       if neighbour not in OPEN and neighbour not in CLOSED:
         set g(neighbour) to cost
         add neighbour to OPEN with rank g(neighbour) + h(neighbour)

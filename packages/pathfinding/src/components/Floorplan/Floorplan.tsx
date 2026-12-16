@@ -1,6 +1,7 @@
 import type {
   HTMLAttributes,
-  MouseEventHandler,
+  PointerEventHandler,
+  ReactNode,
   KeyboardEventHandler,
 } from "react";
 import React, { useEffect, useState, useRef } from "react";
@@ -12,34 +13,24 @@ import { M } from "../../utils/math";
 import type { PixelColor } from "../../utils/imageData";
 import { getRect, isMatchingColor } from "../../utils/imageData";
 
-import { Button } from "@ariakit/react";
-
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { Button, CanvasFrame } from "@algorithm-zoo/ui";
 import {
-  faArrowUp,
-  faArrowDown,
-  faArrowLeft,
-  faArrowRight,
-} from "@fortawesome/free-solid-svg-icons";
+  IconArrowDown,
+  IconArrowLeft,
+  IconArrowRight,
+  IconArrowUp,
+} from "@tabler/icons-react";
 
 const floorplanCss = css`
   display: flex;
   flex-direction: column;
-  justify-content: center;
-
-  div {
-    display: flex;
-    justify-content: center;
-  }
+  gap: 8px;
 `;
 
-const buttonCss = css`
-  width: 48px;
-  height: 48px;
-  font-size: 20px;
-  line-height: 40px;
-  margin: 2px;
-  padding: 4px;
+const driveCss = css`
+  display: flex;
+  justify-content: center;
+  gap: 4px;
 `;
 
 export interface IAgent {
@@ -160,43 +151,30 @@ const actionGuards = {
     action.action === Action.CHANGE_SETTING,
 };
 
-const TapButton: React.FC<{
-  className?: string;
-  children?: React.ReactNode;
-  disabled?: boolean;
+// Drives the robot while held down (mouse, touch or keyboard)
+const DriveButton = ({
+  label,
+  icon,
+  disabled,
+  onPress,
+  onRelease,
+}: {
+  label: string;
+  icon: React.ReactNode;
+  disabled: boolean;
   onPress: () => void;
   onRelease: () => void;
-}> = ({ onPress, onRelease, className, children, disabled = false }) => {
-  const onKeyDown = (event: React.KeyboardEvent) => {
-    if (event.key === " " || event.key === "Enter") {
-      onPress();
-    }
-  };
-
-  const onKeyUp = (event: React.KeyboardEvent) => {
-    if (event.key === " " || event.key === "Enter") {
-      onRelease();
-    }
-  };
-
-  return (
-    <Button
-      className={className}
-      onMouseDown={onPress}
-      onMouseUp={onRelease}
-      onMouseOut={onRelease}
-      onKeyDown={onKeyDown}
-      onKeyUp={onKeyUp}
-      onBlur={onRelease}
-      onTouchStart={onPress}
-      onTouchEnd={onRelease}
-      onTouchCancel={onRelease}
-      disabled={disabled}
-    >
-      {children}
-    </Button>
-  );
-};
+}) => (
+  <Button
+    variant="large-icon"
+    aria-label={label}
+    isDisabled={disabled}
+    onPressStart={onPress}
+    onPressEnd={onRelease}
+  >
+    {icon}
+  </Button>
+);
 
 class State implements IState {
   state: IStateRepresentation;
@@ -540,6 +518,8 @@ interface IFloorplanProps extends HTMLAttributes<Element> {
   isSteering?: boolean;
   onFloorplanChange?: ChangeFloorplanFunc;
   isMovementEnabled?: boolean;
+  // Shown over the map, e.g. instructions
+  hint?: ReactNode;
 }
 
 export const Floorplan: React.FC<IFloorplanProps> = ({
@@ -555,6 +535,7 @@ export const Floorplan: React.FC<IFloorplanProps> = ({
   onSelectPosition,
   onDragPosition,
   onReleasePosition,
+  hint,
   onKeyDown: onKeyDownProp,
   onKeyUp: onKeyUpProp,
   ...props
@@ -638,20 +619,30 @@ export const Floorplan: React.FC<IFloorplanProps> = ({
     onUpdate(dt);
   };
 
-  const onMouseDown: MouseEventHandler<HTMLCanvasElement> = (event) => {
+  // Pointer position in canvas pixels (the canvas may be shown scaled down)
+  const toCanvas = (event: { clientX: number; clientY: number }) => {
+    const rect = canvasRef.current!.getBoundingClientRect();
+    const scale = rect.width > 0 ? width / rect.width : 1;
+    return {
+      x: (event.clientX - rect.left) * scale,
+      y: (event.clientY - rect.top) * scale,
+    };
+  };
+
+  const onPointerDown: PointerEventHandler<HTMLCanvasElement> = (event) => {
+    event.currentTarget.setPointerCapture(event.pointerId);
     const rect = canvasRef.current?.getBoundingClientRect();
 
     if (rect) {
       const position = {
-        x: event.clientX - rect.left,
-        y: event.clientY - rect.top,
+        ...toCanvas(event),
       };
       onSelectPosition?.(position);
       setDragStart(position);
     }
   };
 
-  const onMouseMove: MouseEventHandler<HTMLCanvasElement> = (event) => {
+  const onPointerMove: PointerEventHandler<HTMLCanvasElement> = (event) => {
     if (!dragStart) return;
 
     const rect = canvasRef.current?.getBoundingClientRect();
@@ -660,13 +651,13 @@ export const Floorplan: React.FC<IFloorplanProps> = ({
       onDragPosition?.({
         x1: dragStart.x,
         y1: dragStart.y,
-        x2: event.clientX - rect.left,
-        y2: event.clientY - rect.top,
+        x2: toCanvas(event).x,
+        y2: toCanvas(event).y,
       });
     }
   };
 
-  const onMouseUp: MouseEventHandler<HTMLCanvasElement> = (event) => {
+  const onPointerUp: PointerEventHandler<HTMLCanvasElement> = (event) => {
     if (!dragStart) return;
 
     const rect = canvasRef.current?.getBoundingClientRect();
@@ -675,8 +666,8 @@ export const Floorplan: React.FC<IFloorplanProps> = ({
       onReleasePosition?.({
         x1: dragStart.x,
         y1: dragStart.y,
-        x2: event.clientX - rect.left,
-        y2: event.clientY - rect.top,
+        x2: toCanvas(event).x,
+        y2: toCanvas(event).y,
       });
     }
 
@@ -742,7 +733,7 @@ export const Floorplan: React.FC<IFloorplanProps> = ({
 
   return (
     <div className={floorplanCss} onKeyDown={onKeyDown} onKeyUp={onKeyUp}>
-      <div>
+      <CanvasFrame hint={hint}>
         <AnimatedCanvas
           {...props}
           ref={canvasRef}
@@ -751,44 +742,42 @@ export const Floorplan: React.FC<IFloorplanProps> = ({
           onFrame={handleUpdate}
           isAnimating={isFocussed}
           render={render}
-          onMouseDown={onMouseDown}
-          onMouseUp={onMouseUp}
-          onMouseMove={onMouseMove}
+          onPointerDown={onPointerDown}
+          onPointerUp={onPointerUp}
+          onPointerCancel={onPointerUp}
+          onPointerMove={onPointerMove}
+          style={{ touchAction: "none" }}
         />
-      </div>
-      <div>
-        <TapButton
-          className={buttonCss}
+      </CanvasFrame>
+      <div className={driveCss}>
+        <DriveButton
+          label={isSteering ? "Drive forward" : "Move up"}
+          icon={<IconArrowUp aria-hidden />}
+          disabled={!isMovementEnabled}
           onPress={onButtonDown(Command.FORWARD)}
           onRelease={onButtonUp(Command.FORWARD)}
+        />
+        <DriveButton
+          label={isSteering ? "Reverse" : "Move down"}
+          icon={<IconArrowDown aria-hidden />}
           disabled={!isMovementEnabled}
-        >
-          <FontAwesomeIcon icon={faArrowUp} />
-        </TapButton>
-        <TapButton
-          className={buttonCss}
           onPress={onButtonDown(Command.REVERSE)}
           onRelease={onButtonUp(Command.REVERSE)}
+        />
+        <DriveButton
+          label={isSteering ? "Turn left" : "Move left"}
+          icon={<IconArrowLeft aria-hidden />}
           disabled={!isMovementEnabled}
-        >
-          <FontAwesomeIcon icon={faArrowDown} />
-        </TapButton>
-        <TapButton
-          className={buttonCss}
           onPress={onButtonDown(Command.LEFT)}
           onRelease={onButtonUp(Command.LEFT)}
+        />
+        <DriveButton
+          label={isSteering ? "Turn right" : "Move right"}
+          icon={<IconArrowRight aria-hidden />}
           disabled={!isMovementEnabled}
-        >
-          <FontAwesomeIcon icon={faArrowLeft} />
-        </TapButton>
-        <TapButton
-          className={buttonCss}
           onPress={onButtonDown(Command.RIGHT)}
           onRelease={onButtonUp(Command.RIGHT)}
-          disabled={!isMovementEnabled}
-        >
-          <FontAwesomeIcon icon={faArrowRight} />
-        </TapButton>
+        />
       </div>
     </div>
   );

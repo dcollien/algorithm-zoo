@@ -1,10 +1,11 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import mermaid from "mermaid";
+import { HIGHLIGHT_COLOUR } from "./highlight";
 
 mermaid.initialize({
   theme: "neutral",
   startOnLoad: false,
-  fontFamily: "'Roboto', 'Helvetica Neue', 'Helvetica', 'Arial', sans-serif",
+  fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif",
   // Labels use explicit <br/> line breaks; don't let mermaid re-wrap them.
   markdownAutoWrap: false,
   flowchart: { wrappingWidth: 1000 },
@@ -31,6 +32,38 @@ const getScratchArea = () => {
   return scratchArea;
 };
 
+// Keep the highlighted box in view within a scrolling panel, without
+// scrolling the page itself
+const scrollToHighlight = (container: HTMLElement) => {
+  const scroller = container.closest<HTMLElement>(".az-panel-scroll");
+  const highlighted = [...container.querySelectorAll(".node")].find((node) =>
+    node
+      .querySelector("rect, polygon, path")
+      ?.getAttribute("style")
+      ?.includes(HIGHLIGHT_COLOUR),
+  );
+  if (!scroller || !highlighted) return;
+
+  const box = highlighted.getBoundingClientRect();
+  const view = scroller.getBoundingClientRect();
+  const isOutside =
+    box.top < view.top ||
+    box.bottom > view.bottom ||
+    box.left < view.left ||
+    box.right > view.right;
+  if (isOutside) {
+    scroller.scrollTo({
+      top: scroller.scrollTop + box.top - view.top - view.height / 3,
+      left:
+        scroller.scrollLeft +
+        box.left -
+        view.left -
+        (view.width - box.width) / 2,
+      behavior: "smooth",
+    });
+  }
+};
+
 interface IMermaidProps {
   children: string;
 }
@@ -38,6 +71,7 @@ interface IMermaidProps {
 export const Mermaid = ({ children }: IMermaidProps) => {
   const baseId = `mermaid${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const renderCount = useRef(0);
+  const container = useRef<HTMLDivElement>(null);
   const [svg, setSvg] = useState("");
 
   useEffect(() => {
@@ -56,10 +90,14 @@ export const Mermaid = ({ children }: IMermaidProps) => {
     };
   }, [baseId, children]);
 
-  // In a flex row, shrink to share the row (down to 360px) before wrapping
+  useLayoutEffect(() => {
+    if (container.current) scrollToHighlight(container.current);
+  }, [svg]);
+
   return (
     <div
-      style={{ flex: "1 1 360px", minWidth: 0 }}
+      ref={container}
+      className="az-flowchart"
       dangerouslySetInnerHTML={{ __html: svg }}
     />
   );

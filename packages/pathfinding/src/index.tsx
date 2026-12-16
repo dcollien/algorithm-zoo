@@ -1,9 +1,9 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { connectToHost } from "@algorithm-zoo/ui";
 import App from "./App";
-import { connectToHost } from "./embed";
 
-import "milligram/dist/milligram.min.css";
+import "@algorithm-zoo/ui/styles.css";
 import "./index.css";
 
 const params = new URLSearchParams(window.location.search);

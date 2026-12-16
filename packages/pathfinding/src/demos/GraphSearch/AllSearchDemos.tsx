@@ -1,6 +1,6 @@
 import React from "react";
 
-import { SearchDemo } from "./SearchDemo";
+import { GraphSearchDemo as SearchDemo } from "./GraphSearchDemo";
 import { SearchStrategy } from "./searchStrategy";
 
 import { droneGraph } from "./droneGraph";

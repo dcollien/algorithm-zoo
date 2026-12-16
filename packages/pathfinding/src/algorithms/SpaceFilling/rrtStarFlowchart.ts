@@ -1,3 +1,8 @@
+import {
+  highlightLink,
+  highlightNode,
+} from "../../components/Mermaid/highlight";
+
 export const decisions: { [key: string]: { [key: string]: number } } = {
   iterationCheck: {
     Yes: 2,
@@ -49,6 +54,6 @@ goalCheck-- Yes -->success;
 goalCheck-- No -->increment;
 increment-->iterationCheck;
 
-${status ? `style ${status} stroke:#f66,stroke-width:2px` : ""}
-${status && decision !== undefined && decisions[status] ? `linkStyle ${decisions[status][decision]} stroke:#f66` : ""}
+${status ? highlightNode(status) : ""}
+${status && decision !== undefined && decisions[status] ? highlightLink(decisions[status][decision]) : ""}
 `;

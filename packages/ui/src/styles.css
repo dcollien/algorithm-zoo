@@ -1,0 +1,625 @@
+/* Algorithm Zoo design system: tokens, base styles and component styles.
+   Components are React Aria Components, styled through their data-*
+   state attributes (data-hovered, data-pressed, data-disabled, ...). */
+
+:root {
+  --az-font:
+    system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+  --az-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --az-accent: #7c3aed;
+  --az-accent-hover: #6d28d9;
+  --az-accent-soft: #ede9fe;
+  --az-text: #1f2937;
+  --az-muted: #6b7280;
+  --az-border: #e5e7eb;
+  --az-border-strong: #d1d5db;
+  --az-surface: #f9fafb;
+  --az-bg: #ffffff;
+  --az-success: #16a34a;
+  --az-danger: #dc2626;
+  --az-focus: 0 0 0 3px rgba(124, 58, 237, 0.35);
+
+  --az-radius: 8px;
+  --az-radius-small: 6px;
+  --az-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 4px 12px rgba(0, 0, 0, 0.06);
+  --az-control-height: 36px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 15px;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--az-font);
+  color: var(--az-text);
+  background: var(--az-bg);
+  line-height: 1.55;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.25;
+  margin: 0;
+  font-weight: 650;
+}
+
+p {
+  margin: 0 0 0.75em;
+}
+
+a {
+  color: var(--az-accent);
+}
+
+a:hover {
+  color: var(--az-accent-hover);
+}
+
+code,
+pre {
+  font-family: var(--az-mono);
+  font-size: 0.88em;
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--az-focus);
+}
+
+.az-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- Page layout ---------- */
+
+.az-page {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 16px 32px;
+}
+
+.az-header {
+  padding: 16px 0 12px;
+}
+
+.az-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.87rem;
+  font-weight: 600;
+  color: var(--az-muted);
+  text-decoration: none;
+  margin-bottom: 4px;
+}
+
+.az-brand:hover {
+  color: var(--az-accent);
+}
+
+.az-header h1 {
+  font-size: 1.6rem;
+}
+
+.az-summary {
+  color: var(--az-muted);
+  margin: 4px 0 0;
+  max-width: 72ch;
+}
+
+.az-controls {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 16px;
+  padding: 10px 0;
+  background: color-mix(in srgb, var(--az-bg) 92%, transparent);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--az-border);
+  margin-bottom: 16px;
+}
+
+.az-controls-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.az-controls-spacer {
+  flex: 1 1 0;
+}
+
+.az-main {
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(300px, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.az-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* Wraps to the stage's width rather than widening it: the canvas sets it */
+.az-stage > .az-legend,
+.az-fit {
+  contain: inline-size;
+}
+
+.az-side {
+  position: sticky;
+  top: 72px;
+  min-width: 0;
+}
+
+.az-below {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+
+@media (max-width: 900px) {
+  .az-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .az-side {
+    position: static;
+  }
+}
+
+/* Embedded in an auto-sized iframe the page scrolls inside the host page,
+   so nothing can stick to the top of the frame */
+.az-embedded .az-controls,
+.az-embedded .az-side {
+  position: static;
+}
+
+.az-embedded .az-controls {
+  backdrop-filter: none;
+  background: var(--az-bg);
+}
+
+/* ---------- Panels ---------- */
+
+.az-panel {
+  border: 1px solid var(--az-border);
+  border-radius: var(--az-radius);
+  background: var(--az-bg);
+  padding: 14px 16px;
+}
+
+.az-panel-title {
+  font-size: 0.8rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--az-muted);
+  margin-bottom: 8px;
+}
+
+.az-panel-scroll {
+  max-height: min(calc(100vh - 110px), 780px);
+  overflow: auto;
+  padding: 8px;
+}
+
+.az-panel :last-child {
+  margin-bottom: 0;
+}
+
+/* ---------- Canvas stage ---------- */
+
+.az-canvas-frame {
+  position: relative;
+  align-self: flex-start;
+  max-width: 100%;
+  border: 1px solid var(--az-border-strong);
+  border-radius: var(--az-radius-small);
+  overflow: hidden;
+  line-height: 0;
+  background: var(--az-bg);
+}
+
+.az-canvas-frame canvas {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.az-hint {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  line-height: 1.3;
+  font-size: 0.87rem;
+  font-weight: 550;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(31, 41, 55, 0.86);
+  color: white;
+  pointer-events: none;
+  white-space: nowrap;
+  max-width: calc(100% - 20px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- Legend ---------- */
+
+.az-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-size: 0.87rem;
+  color: var(--az-muted);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.az-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.az-legend svg {
+  flex: none;
+}
+
+/* ---------- Status ---------- */
+
+.az-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: 0.93rem;
+  color: var(--az-muted);
+  align-self: center;
+}
+
+.az-status strong {
+  color: var(--az-text);
+  font-weight: 650;
+}
+
+/* ---------- Buttons ---------- */
+
+.az-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: var(--az-control-height);
+  padding: 0 14px;
+  border: 1px solid var(--az-border-strong);
+  border-radius: var(--az-radius-small);
+  background: var(--az-bg);
+  color: var(--az-text);
+  font: inherit;
+  font-weight: 550;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.12s,
+    border-color 0.12s,
+    color 0.12s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.az-button[data-hovered] {
+  background: var(--az-surface);
+  border-color: var(--az-muted);
+}
+
+.az-button[data-pressed] {
+  background: var(--az-border);
+}
+
+.az-button[data-focus-visible] {
+  box-shadow: var(--az-focus);
+}
+
+.az-button[data-disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.az-button.is-primary {
+  background: var(--az-accent);
+  border-color: var(--az-accent);
+  color: white;
+}
+
+.az-button.is-primary[data-hovered] {
+  background: var(--az-accent-hover);
+  border-color: var(--az-accent-hover);
+}
+
+.az-button.is-icon {
+  width: var(--az-control-height);
+  padding: 0;
+}
+
+.az-button.is-large-icon {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+}
+
+.az-button[data-selected] {
+  background: var(--az-accent-soft);
+  border-color: var(--az-accent);
+  color: var(--az-accent-hover);
+}
+
+/* ---------- Toolbars and toggle groups ---------- */
+
+.az-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.az-toggle-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+/* ---------- Fields ---------- */
+
+.az-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.az-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--az-muted);
+}
+
+.az-select-button,
+.az-input {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: var(--az-control-height);
+  min-width: 0;
+  padding: 0 10px;
+  border: 1px solid var(--az-border-strong);
+  border-radius: var(--az-radius-small);
+  background: var(--az-bg);
+  color: var(--az-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.az-select-button[data-hovered] {
+  border-color: var(--az-muted);
+}
+
+.az-select-button[data-focus-visible],
+.az-input[data-focused] {
+  border-color: var(--az-accent);
+  box-shadow: var(--az-focus);
+}
+
+.az-select-button .react-aria-SelectValue {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.az-select-button svg {
+  flex: none;
+  color: var(--az-muted);
+}
+
+.az-input {
+  width: 7em;
+  cursor: text;
+}
+
+.az-number-field-group {
+  display: flex;
+}
+
+.az-popover {
+  min-width: var(--trigger-width);
+  max-width: min(480px, 96vw);
+  background: var(--az-bg);
+  border: 1px solid var(--az-border);
+  border-radius: var(--az-radius);
+  box-shadow: var(--az-shadow);
+  overflow: auto;
+}
+
+.az-listbox {
+  padding: 4px;
+  outline: none;
+  max-height: 60vh;
+  overflow: auto;
+}
+
+.az-listbox-item {
+  padding: 7px 10px;
+  border-radius: var(--az-radius-small);
+  cursor: pointer;
+  outline: none;
+}
+
+.az-listbox-item[data-focused] {
+  background: var(--az-surface);
+}
+
+.az-listbox-item[data-selected] {
+  font-weight: 650;
+  color: var(--az-accent-hover);
+}
+
+.az-listbox-section-header {
+  padding: 8px 10px 4px;
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--az-muted);
+}
+
+/* ---------- Slider ---------- */
+
+.az-slider {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 12px;
+  min-width: 180px;
+}
+
+.az-slider .react-aria-SliderOutput {
+  font-size: 0.87rem;
+  color: var(--az-muted);
+}
+
+.az-slider-track {
+  grid-column: 1 / -1;
+  position: relative;
+  height: 24px;
+}
+
+.az-slider-track::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 4px;
+  transform: translateY(-50%);
+  border-radius: 2px;
+  background: var(--az-border-strong);
+}
+
+.az-slider-thumb {
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--az-accent);
+  border: 2px solid white;
+  box-shadow: 0 0 0 1px var(--az-accent);
+}
+
+.az-slider-thumb[data-focus-visible] {
+  box-shadow: var(--az-focus);
+}
+
+/* ---------- Checkbox ---------- */
+
+.az-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.az-checkbox-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--az-border-strong);
+  border-radius: 4px;
+  background: var(--az-bg);
+  color: white;
+}
+
+.az-checkbox[data-selected] .az-checkbox-box {
+  background: var(--az-accent);
+  border-color: var(--az-accent);
+}
+
+.az-checkbox[data-focus-visible] .az-checkbox-box {
+  box-shadow: var(--az-focus);
+}
+
+/* ---------- Dialog ---------- */
+
+.az-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(17, 24, 39, 0.4);
+  padding: 16px;
+}
+
+.az-modal {
+  max-width: 420px;
+  width: 100%;
+  background: var(--az-bg);
+  border-radius: var(--az-radius);
+  box-shadow: var(--az-shadow);
+}
+
+.az-dialog {
+  padding: 20px;
+  outline: none;
+}
+
+.az-dialog h2 {
+  font-size: 1.15rem;
+  margin-bottom: 8px;
+}
+
+.az-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+/* ---------- Code ---------- */
+
+.az-code {
+  margin: 0;
+  padding: 12px;
+  border-radius: var(--az-radius-small);
+  background: #111827;
+  color: #e5e7eb;
+  overflow: auto;
+  line-height: 1.5;
+  white-space: pre;
+}
