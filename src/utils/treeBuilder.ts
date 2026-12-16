@@ -1,4 +1,4 @@
-import { DrawnGraph, DrawnGraphNode } from "../components/Graph/Graph";
+import type { DrawnGraph, DrawnGraphNode } from "../components/Graph/Graph";
 
 const alphabet = "abcdefghijklmnopqrstuvwxyz";
 

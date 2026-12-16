@@ -1,7 +1,6 @@
-import React from "react";
-import { DrawnGraphNode } from "../../components/Graph/Graph";
+import type { DrawnGraphNode } from "../../components/Graph/Graph";
 import { euclidean } from "../../algorithms/DiscreteSearch/heuristics";
-import { GraphNode } from "../../dataStructures/Graph";
+import type { GraphNode } from "../../dataStructures/Graph";
 import { SearchStrategy } from "./SearchDemo";
 
 const a: DrawnGraphNode = {

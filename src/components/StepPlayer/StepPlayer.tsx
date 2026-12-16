@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 
-import { css } from "emotion";
+import { css } from "@emotion/css";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -12,13 +12,7 @@ import {
   faAngleDoubleRight
 } from "@fortawesome/free-solid-svg-icons";
 
-import {
-  useToolbarState,
-  Toolbar,
-  ToolbarItem,
-  ToolbarSeparator,
-} from "reakit/Toolbar";
-import { Button } from "reakit/Button";
+import { Toolbar, ToolbarItem, ToolbarSeparator } from "@ariakit/react";
 
 import { toolbarCss } from "../../styles/toolbar";
 
@@ -54,8 +48,6 @@ export const StepPlayer: React.FC<IStepPlayer> = ({
     isPlaying = _isPlaying;
   }
   
-  const toolbar = useToolbarState({ loop: true });
-
   useEffect(() => {
     if (!canStep) {
       setIsPlaying(false);
@@ -84,22 +76,18 @@ export const StepPlayer: React.FC<IStepPlayer> = ({
     <div>
       <Toolbar
         className={css(toolbarCss)}
-        {...toolbar}
+        focusLoop
         aria-label="Step/Play Toolbar"
       >
         <ToolbarItem
-          {...toolbar}
-          as={Button}
           className={buttonCss}
           onClick={resetHandler}
           disabled={!canReset}
         >
           <FontAwesomeIcon icon={faBackward} /> Reset
         </ToolbarItem>
-        <ToolbarSeparator {...toolbar} />
+        <ToolbarSeparator />
         <ToolbarItem
-          {...toolbar}
-          as={Button}
           className={buttonCss}
           onClick={stepHandler}
           disabled={!canStep || isPlaying}
@@ -107,8 +95,6 @@ export const StepPlayer: React.FC<IStepPlayer> = ({
           <FontAwesomeIcon icon={faStepForward} /> Step
         </ToolbarItem>
         <ToolbarItem
-          {...toolbar}
-          as={Button}
           className={buttonCss}
           onClick={playPauseHandler}
           disabled={!canStep}
@@ -123,10 +109,8 @@ export const StepPlayer: React.FC<IStepPlayer> = ({
             </>
           )}
         </ToolbarItem>
-        <ToolbarSeparator {...toolbar} />
+        <ToolbarSeparator />
         <ToolbarItem
-          {...toolbar}
-          as={Button}
           className={buttonCss}
           onClick={speedToggleHandler}
         >

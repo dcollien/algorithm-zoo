@@ -1,6 +1,7 @@
-import { ISearch, search, Status } from "./search";
+import type { ISearch} from "./search";
+import { search, Status } from "./search";
 import { PriorityNodeSet } from "./nodeSets";
-import { GraphNode } from "../../dataStructures/Graph";
+import type { GraphNode } from "../../dataStructures/Graph";
 
 const flowchart = {
   mermaid: `

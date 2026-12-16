@@ -1,5 +1,5 @@
 import {buildTree} from "../../utils/treeBuilder";
-import { DrawnGraphNode } from "../../components/Graph/Graph";
+import type { DrawnGraphNode } from "../../components/Graph/Graph";
 
 const tree = buildTree(5, 2, 64+32, 640);
 

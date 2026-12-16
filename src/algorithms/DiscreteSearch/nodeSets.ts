@@ -1,5 +1,6 @@
-import { FibonacciHeap, INode } from "@tyriar/fibonacci-heap";
-import { GraphNode } from "../../dataStructures/Graph";
+import type { INode } from "@tyriar/fibonacci-heap";
+import { FibonacciHeap } from "@tyriar/fibonacci-heap";
+import type { GraphNode } from "../../dataStructures/Graph";
 
 export interface IMember {
   value: GraphNode;

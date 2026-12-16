@@ -1,4 +1,4 @@
-import { DrawnGraphNode } from "./Graph";
+import type { DrawnGraphNode } from "./Graph";
 
 export const parseGraph = (graphDefinition: string) => {
   const nodes: DrawnGraphNode[] = [];

@@ -1,4 +1,4 @@
-import { css } from "emotion";
+import { css } from "@emotion/css";
 
 export const toolbarContainer = css`
   position: -webkit-sticky;
@@ -8,7 +8,7 @@ export const toolbarContainer = css`
 
 export const toolbarCss = css`
   display: flex;
-  flex-direct: row;
+  flex-direction: row;
   & button {
     margin-left: 0.5rem;
     text-transform: none;

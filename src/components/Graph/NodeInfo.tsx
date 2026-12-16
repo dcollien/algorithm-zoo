@@ -1,6 +1,6 @@
 import React from "react";
-import { css } from "emotion";
-import { DrawnGraphNode } from "./Graph";
+import { css } from "@emotion/css";
+import type { DrawnGraphNode } from "./Graph";
 
 interface INodeInfoProps {
   currentNode: DrawnGraphNode | null;

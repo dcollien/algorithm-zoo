@@ -112,7 +112,7 @@ v.angle = function(v1: VectLike) {
 };
 
 v.unit = function(v1: VectLike) {
-  var len;
+  let len;
   len = v.len(v1);
   return v(v1.x / len, v1.y / len);
 };

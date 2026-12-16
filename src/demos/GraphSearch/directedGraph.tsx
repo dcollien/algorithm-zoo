@@ -1,7 +1,6 @@
-import React from "react";
 
-import { DrawnGraphNode } from "../../components/Graph/Graph";
-import { GraphNode } from "../../dataStructures/Graph";
+import type { DrawnGraphNode } from "../../components/Graph/Graph";
+import type { GraphNode } from "../../dataStructures/Graph";
 import { euclidean } from "../../algorithms/DiscreteSearch/heuristics";
 import { SearchStrategy } from "./SearchDemo";
 import { parseGraph } from "../../components/Graph/graphParser";

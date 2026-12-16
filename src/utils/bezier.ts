@@ -1,5 +1,6 @@
 import { M } from "./math";
-import { v, VectLike } from "./vector";
+import type { VectLike } from "./vector";
+import { v } from "./vector";
 
 /**
  * Find a point along a cubic bezier curve

@@ -1,17 +1,10 @@
-import React from "react";
-import loadable from "@loadable/component";
+import { lazy, Suspense, type ComponentType } from "react";
 
-interface IAppProps {
-  [key: string]: string;
-}
+type DemoComponent = ComponentType<{ demo: string }>;
 
-interface IDemos {
-  [key: string]: React.ComponentType<{ demo: string }> | undefined;
-}
+const searchDemo = lazy(() => import("./demos/GraphSearch/AllSearchDemos"));
 
-const searchDemo = loadable(() => import("./demos/GraphSearch/AllSearchDemos"));
-
-const demos: IDemos = {
+const demos: Record<string, DemoComponent> = {
   "dfs-random": searchDemo,
   "dfs-left": searchDemo,
   "dfs-right": searchDemo,
@@ -19,29 +12,29 @@ const demos: IDemos = {
   "best-first-search": searchDemo,
   "uniform-cost-search": searchDemo,
   "a-star-search": searchDemo,
-  rrt: loadable(() => import("./demos/MotionPlanning/RRTDemo")),
-  "rrt-star": loadable(() => import("./demos/MotionPlanning/RRTStarDemo")),
+  rrt: lazy(() => import("./demos/MotionPlanning/RRTDemo")),
+  "rrt-star": lazy(() => import("./demos/MotionPlanning/RRTStarDemo")),
+  dubins: lazy(() => import("./demos/Dubins/DubinsDemo")),
 };
 
-const Fallback: React.FC<{ demo: string }> = () => (
+const Fallback: DemoComponent = () => (
   <>
-    {Object.keys(demos).map(key => (
-      <div>
-        <a href={`?demo=${key}`} key={key}>
-          {key}
-        </a>
+    {Object.keys(demos).map((key) => (
+      <div key={key}>
+        <a href={`?demo=${key}`}>{key}</a>
       </div>
     ))}
   </>
 );
 
-const App: React.FC<IAppProps> = ({ demo }) => {
-  const DemoComponent: React.ComponentType<{ demo: string }> =
-    demos[demo] || Fallback;
+const App = ({ demo }: { demo: string }) => {
+  const DemoComponent = demos[demo] ?? Fallback;
 
   return (
     <div className="App">
-      <DemoComponent demo={demo} />
+      <Suspense fallback={null}>
+        <DemoComponent demo={demo} />
+      </Suspense>
     </div>
   );
 };

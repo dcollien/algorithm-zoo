@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import { css } from "emotion";
-import { Button } from "reakit/Button";
+import { css } from "@emotion/css";
+import { Button } from "@ariakit/react";
 
 interface ISimpleDropdownProps {
   examples: string[];

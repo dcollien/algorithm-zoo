@@ -1,7 +1,8 @@
+import type {
+  HTMLAttributes} from "react";
 import React, {
   useRef,
   useEffect,
-  HTMLAttributes,
   useMemo,
   useImperativeHandle
 } from "react";

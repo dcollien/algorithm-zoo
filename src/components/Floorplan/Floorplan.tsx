@@ -1,19 +1,22 @@
+import type {
+  HTMLAttributes,
+  MouseEventHandler,
+  KeyboardEventHandler} from "react";
 import React, {
   useEffect,
   useState,
-  HTMLAttributes,
   useReducer,
-  MouseEventHandler,
-  KeyboardEventHandler,
   useRef
 } from "react";
-import { css } from "emotion";
+import { css } from "@emotion/css";
 import { AnimatedCanvas } from "../AnimatedCanvas/AnimatedCanvas";
-import { v, VectLike } from "../../utils/vector";
+import type { VectLike } from "../../utils/vector";
+import { v } from "../../utils/vector";
 import { M } from "../../utils/math";
-import { PixelColor, getRect, isMatchingColor } from "../../utils/imageData";
+import type { PixelColor} from "../../utils/imageData";
+import { getRect, isMatchingColor } from "../../utils/imageData";
 
-import { Button } from "reakit/Button";
+import { Button } from "@ariakit/react";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -551,7 +554,7 @@ export const Floorplan: React.FC<IFloorplanProps> = ({
   renderAgent,
   onUpdate,
   agent,
-  onAgentMove = (agent: IAgent) => {},
+  onAgentMove = (_agent: IAgent) => {},
   isSteering = false,
   onFloorplanChange,
   isMovementEnabled,

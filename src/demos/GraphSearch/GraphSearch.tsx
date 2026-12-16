@@ -1,24 +1,28 @@
 import React, { useState, useEffect, useCallback } from "react";
 
-import {
-  Graph,
+import type {
   DrawnGraph,
   NodeStyle,
   EdgeStyle,
   DrawnGraphNode
 } from "../../components/Graph/Graph";
+import {
+  Graph
+} from "../../components/Graph/Graph";
 import { NodeInfo } from "../../components/Graph/NodeInfo";
 import { StepPlayer } from "../../components/StepPlayer/StepPlayer";
 import { Mermaid } from "../../components/Mermaid/Mermaid";
-import { css } from "emotion";
-import {
+import { css } from "@emotion/css";
+import type {
   ISearch,
-  startResult,
   SearchStepResult
 } from "../../algorithms/DiscreteSearch/search";
-import { GraphNode, Edge } from "../../dataStructures/Graph";
+import {
+  startResult
+} from "../../algorithms/DiscreteSearch/search";
+import type { GraphNode, Edge } from "../../dataStructures/Graph";
 import { DataCollectionDiagram } from "../../components/DataCollectionDiagram/DataCollectionDiagram";
-import { IMember } from "../../algorithms/DiscreteSearch/nodeSets";
+import type { IMember } from "../../algorithms/DiscreteSearch/nodeSets";
 import { toolbarContainer } from "../../styles/toolbar";
 
 interface IGraphSearchProps {
@@ -225,7 +229,7 @@ export const GraphSearch: React.FC<IGraphSearchProps> = ({
     setIsRendering(true);
   }, [width, height]);
 
-  const onUpdate = (dt: number) => {
+  const onUpdate = (_dt: number) => {
     //setIsRendering(false);
   };
 
@@ -352,7 +356,7 @@ export const GraphSearch: React.FC<IGraphSearchProps> = ({
             )}
           </div>
         </div>
-        <Mermaid id="flowchart">{styledChart}</Mermaid>
+        <Mermaid>{styledChart}</Mermaid>
       </div>
     </div>
   );

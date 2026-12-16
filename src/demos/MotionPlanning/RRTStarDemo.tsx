@@ -1,5 +1,6 @@
 import React from "react";
-import { MotionPlanningDemo, IMotionPlanningExamples } from "./MotionPlanningDemo";
+import type { IMotionPlanningExamples } from "./MotionPlanningDemo";
+import { MotionPlanningDemo } from "./MotionPlanningDemo";
 
 import exampleFloorplan from "./exampleFloorplan.png";
 

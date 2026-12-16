@@ -1,35 +1,40 @@
 import React, { useState, useEffect, useCallback } from "react";
 
-import { css } from "emotion";
+import { css } from "@emotion/css";
 
-import {
+import type {
   IAgent,
-  IState,
+  IState} from "../../components/Floorplan/Floorplan";
+import {
   Floorplan
 } from "../../components/Floorplan/Floorplan";
-import { IExampleMotionPlan } from "./MotionPlanningDemo";
-import {
-  RRT,
+import type { IExampleMotionPlan } from "./MotionPlanningDemo";
+import type {
   IStepResult,
   Edge as RRTEdge,
-  IRRTStarOptions,
+  IRRTStarOptions} from "../../algorithms/SpaceFilling/RRT";
+import {
+  RRT,
   Status,
   RRTStar
 } from "../../algorithms/SpaceFilling/RRT";
-import {
-  holonomic2dConfig,
+import type {
   RotationalAgentState,
-  dubins2dConfig,
   IAlgorithmParameters
 } from "../../algorithms/SpaceFilling/rrtConfigs";
-import { VectLike, v } from "../../utils/vector";
-import { PixelColor } from "../../utils/imageData";
+import {
+  holonomic2dConfig,
+  dubins2dConfig
+} from "../../algorithms/SpaceFilling/rrtConfigs";
+import type { VectLike} from "../../utils/vector";
+import { v } from "../../utils/vector";
+import type { PixelColor } from "../../utils/imageData";
 import { StepPlayer } from "../../components/StepPlayer/StepPlayer";
 import { toolbarContainer } from "../../styles/toolbar";
 import { AStarSearch } from "../../algorithms/DiscreteSearch/AStarSearch";
-import { GraphNode, Edge } from "../../dataStructures/Graph";
+import type { GraphNode, Edge } from "../../dataStructures/Graph";
 import { euclidean } from "../../algorithms/DiscreteSearch/heuristics";
-import { SearchStepResult } from "../../algorithms/DiscreteSearch/search";
+import type { SearchStepResult } from "../../algorithms/DiscreteSearch/search";
 import { flowchart as RrtFlowchart } from "../../algorithms/SpaceFilling/rrtFlowchart";
 import { flowchart as RrtStarFlowchart } from "../../algorithms/SpaceFilling/rrtStarFlowchart";
 import { Mermaid } from "../../components/Mermaid/Mermaid";
@@ -428,7 +433,7 @@ export const RRTPlanning: React.FC<IRRTPlanningProps> = ({
     }
   };
 
-  const onUpdate = (dt: number) => {};
+  const onUpdate = (_dt: number) => {};
 
   const onFloorplanChange = (floorplan: ImageData) => {
     setFloorplanImage(floorplan);
@@ -671,7 +676,7 @@ export const RRTPlanning: React.FC<IRRTPlanningProps> = ({
           </div>
         </div>
         <div>
-          <Mermaid id="flowchart">
+          <Mermaid>
             {speed === 0 || !isPlaying
               ? flowchart(planStep?.status, decision)
               : flowchart()}

@@ -1,6 +1,6 @@
 import React from "react";
 import { AnimatedCanvas } from "../AnimatedCanvas/AnimatedCanvas";
-import { Edge, GraphNode } from "../../dataStructures/Graph";
+import type { Edge, GraphNode } from "../../dataStructures/Graph";
 import { drawArrow } from "../../utils/drawing";
 
 export interface DrawnEdge extends Edge {

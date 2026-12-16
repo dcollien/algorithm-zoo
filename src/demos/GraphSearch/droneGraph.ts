@@ -1,4 +1,4 @@
-import { DrawnGraphNode } from "../../components/Graph/Graph";
+import type { DrawnGraphNode } from "../../components/Graph/Graph";
 
 const a: DrawnGraphNode = {
   label: "A",

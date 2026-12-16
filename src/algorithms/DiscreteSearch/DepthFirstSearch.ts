@@ -1,6 +1,7 @@
-import { ISearch, search, Status } from "./search";
+import type { ISearch} from "./search";
+import { search, Status } from "./search";
 import { StackNodeSet } from "./nodeSets";
-import { GraphNode } from "../../dataStructures/Graph";
+import type { GraphNode } from "../../dataStructures/Graph";
 
 function shuffleArray<T>(array: Array<T>) {
   for (let i = array.length - 1; i > 0; i--) {
@@ -66,7 +67,7 @@ export const DepthFirstSearchRandom: ISearch = {
 
     // randomly order the expanded nodes
     const expandNode = (node: GraphNode) => {
-      const edges = [...node.edges] || [];
+      const edges = [...(node.edges ?? [])];
       shuffleArray(edges);
       return edges;
     };
@@ -80,7 +81,7 @@ export const DepthFirstSearchReversed: ISearch = {
     const stack = new StackNodeSet();
         // randomly order the expanded nodes
         const expandNode = (node: GraphNode) => {
-          const edges = [...node.edges] || [];
+          const edges = [...(node.edges ?? [])];
           return edges.reverse();
         };
     yield* search(start, stack, isGoal, expandNode);

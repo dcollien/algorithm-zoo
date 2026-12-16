@@ -1,5 +1,5 @@
-import { GraphNode, Edge } from "../../dataStructures/Graph";
-import { NodeSet } from "./nodeSets";
+import type { GraphNode, Edge } from "../../dataStructures/Graph";
+import type { NodeSet } from "./nodeSets";
 
 interface Path {
   cost: number;
@@ -126,7 +126,7 @@ export function* search(
     const neighbours = expandNode ? expandNode(current) : current.edges || [];
     yield stepResult(Status.Expand, { neighbours });
 
-    for (let edge of neighbours) {
+    for (const edge of neighbours) {
       const neighbour = edge.destination;
       const edgeCost = edge.weight !== undefined ? edge.weight : 1;
       const pathCost = (currentPath?.cost || 0) + edgeCost;

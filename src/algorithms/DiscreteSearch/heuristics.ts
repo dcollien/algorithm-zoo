@@ -1,4 +1,4 @@
-import { GraphNode } from "../../dataStructures/Graph";
+import type { GraphNode } from "../../dataStructures/Graph";
 
 export const euclidean = (goal: GraphNode) => (node: GraphNode) => {
   const a = goal.x - node.x;

@@ -1,6 +1,7 @@
-import { VectLike, v } from "../../utils/vector";
+import type { VectLike} from "../../utils/vector";
+import { v } from "../../utils/vector";
 import { M } from "../../utils/math";
-import { ExtendFunc, IRRTStarOptions } from "./RRT";
+import type { ExtendFunc, IRRTStarOptions } from "./RRT";
 import { plotLine, plotCircle } from "../../utils/pixelGeometry";
 import { getPixelColor } from "../../utils/imageData";
 import { dubinsShortestPath, dubinsPathLength, dubinsPathSample } from "../../utils/dubins";
@@ -47,7 +48,7 @@ const extendLine = (
 ): ExtendFunc<RotationalAgentState> => (from, to) => {
   const linePixels = plotLine(from.x, from.y, to.x, to.y);
 
-  let destination = linePixels[0];
+  const destination = linePixels[0];
   let canConnect = true;
   let stopPixel = null;
 

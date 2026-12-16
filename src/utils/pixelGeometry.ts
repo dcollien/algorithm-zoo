@@ -16,16 +16,16 @@ export function plotLine(
   y1 = Math.floor(y1);
   y2 = Math.floor(y2);
 
-  var dx = Math.abs(x2 - x1);
-  var dy = Math.abs(y2 - y1);
-  var sx = x1 < x2 ? 1 : -1;
-  var sy = y1 < y2 ? 1 : -1;
-  var err = dx - dy;
+  const dx = Math.abs(x2 - x1);
+  const dy = Math.abs(y2 - y1);
+  const sx = x1 < x2 ? 1 : -1;
+  const sy = y1 < y2 ? 1 : -1;
+  let err = dx - dy;
 
   plot.push({ x: x1, y: y1 });
 
   while (!(x1 === x2 && y1 === y2)) {
-    var e2 = err << 1;
+    const e2 = err << 1;
     if (e2 > -dy) {
       err -= dy;
       x1 += sx;

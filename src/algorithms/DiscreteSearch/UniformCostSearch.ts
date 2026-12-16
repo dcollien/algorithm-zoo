@@ -1,4 +1,5 @@
-import { ISearch, search, Status } from "./search";
+import type { ISearch} from "./search";
+import { search, Status } from "./search";
 import { PriorityNodeSet } from "./nodeSets";
 
 

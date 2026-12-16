@@ -1,11 +1,12 @@
-import React, { useState, ChangeEvent } from "react";
-import { DrawnGraphNode } from "../../components/Graph/Graph";
-import { ISearch } from "../../algorithms/DiscreteSearch/search";
+import type { ChangeEvent } from "react";
+import React, { useState } from "react";
+import type { DrawnGraphNode } from "../../components/Graph/Graph";
+import type { ISearch } from "../../algorithms/DiscreteSearch/search";
 import { searches } from "../../algorithms/DiscreteSearch/searchChoices";
 import { SimpleSelector } from "../../components/SimpleSelector/SimpleSelector";
 import { GraphSearch } from "./GraphSearch";
-import { css } from "emotion";
-import { GraphNode } from "../../dataStructures/Graph";
+import { css } from "@emotion/css";
+import type { GraphNode } from "../../dataStructures/Graph";
 
 export enum SearchStrategy {
   DFS_LEFT = "dfs-left",
@@ -180,14 +181,14 @@ export const SearchDemo: React.FC<ISearchDemoProps> = ({
     examples[firstExample].start
   );
   const [goal, setGoal] = useState<DrawnGraphNode>(
-    examples[firstExample].goals.values().next().value
+    [...examples[firstExample].goals][0]
   );
 
   const handleExampleChange = (example: string) => {
     const exampleGraph = examples[example];
     setExampleGraph(exampleGraph);
     setStart(exampleGraph.start);
-    setGoal(exampleGraph.goals.values().next().value);
+    setGoal([...exampleGraph.goals][0]);
   };
 
   const handleStartChange = (event: ChangeEvent<HTMLSelectElement>) => {
