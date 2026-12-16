@@ -3,7 +3,7 @@ import { v } from "../../utils/vector";
 import { M } from "../../utils/math";
 import type { ExtendFunc, IRRTStarOptions } from "./RRT";
 import { plotLine, plotCircle } from "../../utils/pixelGeometry";
-import { getPixelColor } from "../../utils/imageData";
+import { getPixelColor, isInBounds } from "../../utils/imageData";
 import {
   dubinsShortestPath,
   dubinsPathLength,
@@ -35,6 +35,8 @@ export interface IAlgorithmParameters {
   neighbourhoodRadius?: number;
 }
 
+// True if an agent of the given radius at this position would hit an
+// obstacle (or the edge of the image).
 const testCollisionCircle = (
   imageData: ImageData,
   isEmpty: IsEmptyFunc,
@@ -46,10 +48,11 @@ const testCollisionCircle = (
     Math.floor(config.y),
     radius,
   );
-  return circlePixels.some((point) => {
-    const color = getPixelColor(imageData, point.x, point.y);
-    return !isEmpty(color);
-  });
+  return circlePixels.some(
+    (point) =>
+      !isInBounds(imageData, point.x, point.y) ||
+      !isEmpty(getPixelColor(imageData, point.x, point.y)),
+  );
 };
 
 const extendLine =
@@ -63,7 +66,6 @@ const extendLine =
   (from, to) => {
     const linePixels = plotLine(from.x, from.y, to.x, to.y);
 
-    const destination = linePixels[0];
     let canConnect = true;
     let stopPixel = null;
 
@@ -90,9 +92,18 @@ const extendLine =
 
     return {
       newNode,
-      isGoal: v.dist2(destination, goal) < radius * radius,
+      isGoal: newNode !== undefined && v.dist2(newNode, goal) < radius * radius,
     };
   };
+
+const connectLine =
+  (imageData: ImageData, radius: number, isEmpty: IsEmptyFunc) =>
+  (from: VectLike, to: VectLike) =>
+    plotLine(from.x, from.y, to.x, to.y).some((pixel) =>
+      testCollisionCircle(imageData, isEmpty, pixel, radius),
+    )
+      ? undefined
+      : {};
 
 const euclideanDist = (from: VectLike, to: VectLike) => v.dist(from, to);
 
@@ -127,23 +138,35 @@ export const holonomic2dConfig = (
     params.isEmpty,
     params.maxExplorationDistance,
   ),
+  connect: connectLine(
+    params.floorplanImage,
+    params.agentRadius,
+    params.isEmpty,
+  ),
   distance: euclideanDist,
   maxIterations: params.maxIterations,
   radius: params.neighbourhoodRadius || params.maxExplorationDistance * 2,
 });
 
-const dubinsSample =
+const connectDubinsPath =
   (params: IAlgorithmParameters) =>
   (from: RotationalAgentState, to: RotationalAgentState) => {
     const path = dubinsShortestPath(from, to, params.turnRadius || 20);
     const pathLength = dubinsPathLength(path);
     const samples: RotationalAgentState[] = [];
-    let t = 0;
-    while (t < pathLength) {
+    for (let t = 0; t < pathLength; t += 1.0) {
       samples.push(dubinsPathSample(path, t));
-      t += 1.0;
     }
-    return samples;
+    samples.push(to);
+    const collides = samples.some((sample) =>
+      testCollisionCircle(
+        params.floorplanImage,
+        params.isEmpty,
+        sample,
+        params.agentRadius,
+      ),
+    );
+    return collides ? undefined : { samples };
   };
 
 const extendDubinsPath =
@@ -154,21 +177,17 @@ const extendDubinsPath =
     const pathLength = dubinsPathLength(path);
     const stepSize = 1;
     const pathSamples = [];
-    const maxDist = params.maxExplorationDistance;
+    const maxDist = Math.min(pathLength, params.maxExplorationDistance);
 
-    let t = 0;
     let canConnect = true;
     let sample: RotationalAgentState | undefined;
-    while (t < pathLength) {
-      sample = dubinsPathSample(path, t);
-      if (t >= maxDist) {
-        break;
-      }
+    for (let t = 0; t < maxDist; t += stepSize) {
+      const candidate = dubinsPathSample(path, t);
       if (
         testCollisionCircle(
           params.floorplanImage,
           params.isEmpty,
-          sample,
+          candidate,
           params.agentRadius,
         )
       ) {
@@ -176,8 +195,8 @@ const extendDubinsPath =
         break;
       }
 
+      sample = candidate;
       pathSamples.push(sample);
-      t += stepSize;
     }
 
     let isGoal = false;
@@ -185,11 +204,10 @@ const extendDubinsPath =
       sample = undefined;
     } else if (sample) {
       const goalPath = dubinsShortestPath(sample, params.goal, turnRadius);
-      isGoal = dubinsPathLength(goalPath) <= params.agentRadius;
       isGoal =
-        isGoal ||
+        dubinsPathLength(goalPath) <= params.agentRadius ||
         (v.dist(sample, params.goal) < params.agentRadius &&
-          Math.abs(params.goal.angle - sample.angle) < M.TAU / 8);
+          Math.abs(M.angleDiff(params.goal.angle, sample.angle)) < M.TAU / 8);
     }
 
     return {
@@ -216,7 +234,7 @@ export const dubins2dConfig = (
     params.goalBias || 0,
   ),
   extend: extendDubinsPath(params),
-  sample: dubinsSample(params),
+  connect: connectDubinsPath(params),
   distance: dubinsLength(params.turnRadius || 20),
   maxIterations: params.maxIterations,
   radius: params.neighbourhoodRadius || params.maxExplorationDistance * 2,

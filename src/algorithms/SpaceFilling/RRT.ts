@@ -21,14 +21,16 @@ export interface IRRTOptions<Q> {
 
   // Iterations before giving up
   maxIterations: number;
-
-  // Provide intermediate steps along a path
-  sample?: (from: Q, to: Q) => Q[];
 }
 
 export interface IRRTStarOptions<Q> extends IRRTOptions<Q> {
   // Exploration radius
   radius: number;
+
+  // Try to join one configuration directly to another (no distance limit).
+  // Returns undefined if the motion would collide, otherwise any
+  // intermediate samples along the way.
+  connect: (from: Q, to: Q) => { samples?: Q[] } | undefined;
 }
 
 export enum Status {
@@ -67,6 +69,7 @@ export interface IStepResult<Q> {
   neighbourhood?: [number, Q][];
   neighbourhoodRadius?: number;
   lowestCostNode?: Q;
+  costs?: Map<Q, number>;
 }
 
 export type PlanGenerator<Q> = Generator<IStepResult<Q>, IStepResult<Q>>;
@@ -255,12 +258,12 @@ export class RRT<Q> {
 
 export class RRTStar<Q> extends RRT<Q> {
   radius: number;
-  sample?: (from: Q, to: Q) => Q[];
+  connect: IRRTStarOptions<Q>["connect"];
 
   constructor(options: IRRTStarOptions<Q>) {
     super(options);
     this.radius = options.radius;
-    this.sample = options.sample;
+    this.connect = options.connect;
   }
 
   getNearestNeighbours(nodes: Q[], config: Q) {
@@ -269,55 +272,81 @@ export class RRTStar<Q> extends RRT<Q> {
       treeNode,
     ]);
 
-    const nearestDistances = distances.filter(([dist]) => dist < this.radius);
+    return distances.filter(([dist]) => dist < this.radius);
+  }
 
-    return nearestDistances;
+  chooseParent(
+    newNode: Q,
+    nearestNode: Q,
+    nearestSamples: Q[] | undefined,
+    neighbourhood: [number, Q][],
+    costs: Map<Q, number>,
+  ) {
+    // Default to the motion that was just simulated from the nearest node
+    let best = {
+      node: nearestNode,
+      cost:
+        costs.get(nearestNode)! + this.options.distance(nearestNode, newNode),
+      samples: nearestSamples,
+    };
+
+    const candidates = neighbourhood
+      .map(([dist, node]) => ({ node, cost: costs.get(node)! + dist }))
+      .filter(({ cost }) => cost < best.cost)
+      .sort((a, b) => a.cost - b.cost);
+
+    // Take the cheapest neighbour that can actually reach the new node
+    for (const candidate of candidates) {
+      const connection = this.connect(candidate.node, newNode);
+      if (connection) {
+        best = { ...candidate, samples: connection.samples };
+        break;
+      }
+    }
+
+    return best;
   }
 
   rewireNeighbourhood(
-    cost: number,
+    start: Q,
     newNode: Q,
+    parent: Q,
     neighbourhood: [number, Q][],
     edges: Map<Q, Edge<Q>[]>,
     costs: Map<Q, number>,
     parents: Map<Q, Q>,
   ) {
-    const newEdges = edges.get(newNode) || [];
+    const newNodeCost = costs.get(newNode)!;
+    const newEdges = edges.get(newNode) ?? [];
 
-    neighbourhood.forEach(([dist, node]) => {
-      // For each neighbour, find the original cost
-      // and the new cost when connected to the new node
+    neighbourhood.forEach(([, node]) => {
+      if (node === parent || node === start) return;
+
+      // Compare the node's current cost with the cost when reached via
+      // the new node (motion may not be symmetric, so measure that way)
       const originalCost = costs.get(node)!;
-      const newCost = cost + dist;
+      const newCost = newNodeCost + this.options.distance(newNode, node);
+      if (newCost >= originalCost) return;
 
-      if (newCost < originalCost) {
-        // A better connection exists
+      const connection = this.connect(newNode, node);
+      if (!connection) return;
 
-        const parent = parents.get(node);
-        if (parent !== undefined) {
-          // Find the previous parent's edges to this node
-          const parentEdges = edges.get(parent);
-          let edgeIndex: number | undefined;
-          parentEdges?.forEach((edge, i) => {
-            if (edge.destination === node) {
-              edgeIndex = i;
-            }
-          });
+      // Detach from the previous parent, and join to the new node instead
+      const oldParent = parents.get(node)!;
+      edges.set(
+        oldParent,
+        (edges.get(oldParent) ?? []).filter((e) => e.destination !== node),
+      );
+      newEdges.push({ destination: node, samples: connection.samples });
+      parents.set(node, newNode);
 
-          if (edgeIndex !== undefined) {
-            // Delete the existing edge
-            parentEdges?.splice(edgeIndex, 1);
-          }
-
-          // Join to the new node instead
-          newEdges.push({
-            destination: node,
-            samples: this.sample && this.sample(newNode, node),
-          });
-
-          // Update cost of this node
-          costs.set(node, newCost);
-        }
+      // The whole subtree below this node is now cheaper by the same amount
+      const saving = originalCost - newCost;
+      const subtree = [node];
+      while (subtree.length) {
+        const descendant = subtree.pop()!;
+        costs.set(descendant, costs.get(descendant)! - saving);
+        edges.get(descendant)?.forEach((e) => subtree.push(e.destination));
       }
     });
 
@@ -399,7 +428,6 @@ export class RRTStar<Q> extends RRT<Q> {
           i,
         };
 
-        // Find neighbourhood
         const neighbourhood = this.getNearestNeighbours(nodes, newNode);
 
         yield {
@@ -413,26 +441,14 @@ export class RRTStar<Q> extends RRT<Q> {
           i,
         };
 
-        // find Lowest cost neighbour
-        const neighbourhoodCosts: [number, Q][] = neighbourhood.map(
-          ([dist, node]) => [costs.get(node)! + dist, node],
+        const best = this.chooseParent(
+          newNode,
+          nearestNode,
+          samples,
+          neighbourhood,
+          costs,
         );
-
-        const lowestCostNeighbour = neighbourhoodCosts.reduce(
-          (lowest, [cost, node]) => {
-            if (cost < lowest[0]) {
-              return [cost, node];
-            }
-            return lowest;
-          },
-          [
-            costs.get(nearestNode)! +
-              this.options.distance(nearestNode, newNode),
-            nearestNode,
-          ],
-        );
-
-        const [cost, lowestCostNode] = lowestCostNeighbour;
+        const lowestCostNode = best.node;
 
         yield {
           status: Status.FindLowestCostNeighbour,
@@ -445,20 +461,14 @@ export class RRTStar<Q> extends RRT<Q> {
           i,
         };
 
-        // Add newNode to tree
+        // Add newNode to tree, joined from lowestCostNode
         nodes.push(newNode);
-
-        // Add edge to tree, joined from lowestCostNode
-        const nodeEdges = edges.get(lowestCostNode);
-        const newNodeEdges = nodeEdges || [];
-        newNodeEdges.push({
-          destination: newNode,
-          samples,
-        });
-        edges.set(lowestCostNode, newNodeEdges);
-
-        // Record cost
-        costs.set(newNode, cost);
+        edges.set(lowestCostNode, [
+          ...(edges.get(lowestCostNode) ?? []),
+          { destination: newNode, samples: best.samples },
+        ]);
+        parents.set(newNode, lowestCostNode);
+        costs.set(newNode, best.cost);
 
         yield {
           status: Status.AddToTree,
@@ -471,10 +481,10 @@ export class RRTStar<Q> extends RRT<Q> {
           i,
         };
 
-        // Rewire
         this.rewireNeighbourhood(
-          cost,
+          start,
           newNode,
+          lowestCostNode,
           neighbourhood,
           edges,
           costs,
@@ -492,26 +502,15 @@ export class RRTStar<Q> extends RRT<Q> {
           i,
         };
 
-        if (isGoal) {
-          yield {
-            status: Status.GoalCheck,
-            nodes,
-            edges,
-            newNode,
-            isPassed: true,
-            i,
-          };
-          break;
-        } else {
-          yield {
-            status: Status.GoalCheck,
-            nodes,
-            edges,
-            newNode,
-            isPassed: false,
-            i,
-          };
-        }
+        yield {
+          status: Status.GoalCheck,
+          nodes,
+          edges,
+          newNode,
+          isPassed: isGoal,
+          i,
+        };
+        if (isGoal) break;
       } else {
         yield {
           status: Status.CanConnect,
@@ -549,6 +548,7 @@ export class RRTStar<Q> extends RRT<Q> {
     return {
       nodes,
       edges,
+      costs,
       status,
       i,
     };

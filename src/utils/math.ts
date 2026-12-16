@@ -34,4 +34,7 @@ export const M = {
     args.reduce((acc: number, val: number) => acc * val, 1),
   fmodr: (x: number, y: number) => x - y * Math.floor(x / y),
   modCircle: (theta: number) => M.fmodr(theta, M.TAU),
+  // Smallest signed difference between two angles, in [-PI, PI)
+  angleDiff: (a: number, b: number) =>
+    M.fmodr(a - b + Math.PI, M.TAU) - Math.PI,
 };

@@ -1,4 +1,4 @@
-const decisions: { [key: string]: { [key: string]: number } } = {
+export const decisions: { [key: string]: { [key: string]: number } } = {
   iterationCheck: {
     Yes: 2,
     No: 3,

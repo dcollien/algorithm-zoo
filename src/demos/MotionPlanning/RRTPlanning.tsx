@@ -7,9 +7,12 @@ import { Floorplan } from "../../components/Floorplan/Floorplan";
 import type { IExampleMotionPlan } from "./MotionPlanningDemo";
 import type {
   IStepResult,
-  Edge as RRTEdge,
   IRRTStarOptions,
 } from "../../algorithms/SpaceFilling/RRT";
+import {
+  findTreePath,
+  type PathNode,
+} from "../../algorithms/SpaceFilling/treePath";
 import { RRT, Status, RRTStar } from "../../algorithms/SpaceFilling/RRT";
 import type {
   RotationalAgentState,
@@ -24,10 +27,6 @@ import { v } from "../../utils/vector";
 import type { PixelColor } from "../../utils/imageData";
 import { StepPlayer } from "../../components/StepPlayer/StepPlayer";
 import { toolbarContainer } from "../../styles/toolbar";
-import { AStarSearch } from "../../algorithms/DiscreteSearch/AStarSearch";
-import type { GraphNode, Edge } from "../../dataStructures/Graph";
-import { euclidean } from "../../algorithms/DiscreteSearch/heuristics";
-import type { SearchStepResult } from "../../algorithms/DiscreteSearch/search";
 import { flowchart as RrtFlowchart } from "../../algorithms/SpaceFilling/rrtFlowchart";
 import { flowchart as RrtStarFlowchart } from "../../algorithms/SpaceFilling/rrtStarFlowchart";
 import { Mermaid } from "../../components/Mermaid/Mermaid";
@@ -93,17 +92,13 @@ const renderPath = <Q extends { x: number; y: number }>(
   ctx.strokeStyle = "#00ff00";
 
   ctx.beginPath();
-
-  path.forEach((node, i) => {
+  path.forEach(({ node, samples }, i) => {
     if (i === 0) {
       ctx.moveTo(node.x, node.y);
-    } else if (node.samples === undefined) {
-      ctx.lineTo(node.x, node.y);
-    } else {
-      node.samples.forEach((sample) => {
-        ctx.lineTo(sample.x, sample.y);
-      });
+      return;
     }
+    samples?.forEach((sample) => ctx.lineTo(sample.x, sample.y));
+    ctx.lineTo(node.x, node.y);
   });
   ctx.stroke();
 
@@ -256,86 +251,6 @@ const renderStep = (
   }
 
   ctx.restore();
-};
-
-interface PathNode<Q> {
-  x: number;
-  y: number;
-  samples?: Q[];
-}
-
-const findPath = <Q extends { x: number; y: number }>(
-  nodes: Q[],
-  edges: Map<Q, RRTEdge<Q>[]>,
-) => {
-  const nodeLookup = new Map<Q, GraphNode>();
-  const edgeLookup = new Map<Edge, RRTEdge<Q>>();
-  const graph: GraphNode[] = nodes.map((node) => {
-    const graphNode = {
-      x: node.x,
-      y: node.y,
-    };
-    nodeLookup.set(node, graphNode);
-    return graphNode;
-  });
-
-  nodes.forEach((node) => {
-    const graphNode = nodeLookup.get(node);
-    const connectedNodes = edges.get(node);
-
-    if (graphNode && connectedNodes) {
-      const edges: Edge[] = [];
-
-      connectedNodes.forEach((edge) => {
-        const graphEdge = {
-          weight: v.dist(node, edge.destination),
-          destination: nodeLookup.get(edge.destination),
-        };
-        if (graphEdge.destination !== undefined) {
-          edgeLookup.set(graphEdge as Edge, edge);
-          edges.push(graphEdge as Edge);
-        }
-      });
-
-      graphNode.edges = edges;
-    }
-  });
-
-  const goal = graph[graph.length - 1];
-  const heuristic = euclidean(goal);
-  const search = AStarSearch.search(
-    graph[0],
-    (node) => node === goal,
-    heuristic,
-  );
-
-  let step = search.next();
-  let result: SearchStepResult = step.value;
-  while (!step.done) {
-    step = search.next();
-    if (!step.done) {
-      result = step.value;
-    }
-  }
-
-  const nodePath = result.getBestPath();
-
-  const resultPath: PathNode<Q>[] = [];
-  nodePath.forEach((node, i) => {
-    const next = i !== nodePath.length - 1 ? nodePath[i + 1] : null;
-    node.edges?.forEach((edge) => {
-      if (edge.destination === next) {
-        const rrtEdge = edgeLookup.get(edge);
-        resultPath.push({
-          x: node.x,
-          y: node.y,
-          samples: rrtEdge?.samples,
-        });
-      }
-    });
-  });
-
-  return resultPath;
 };
 
 const renderAgent = (ctx: CanvasRenderingContext2D, state: IState) => {
@@ -570,7 +485,7 @@ export const RRTPlanning: React.FC<IRRTPlanningProps> = ({
 
         const { nodes, edges, status } = next.value;
         if (goal && status === Status.GoalFound) {
-          setPath(findPath(nodes, edges));
+          setPath(findTreePath(edges, nodes[nodes.length - 1]));
         }
       }
       setPlanStep(next.value);

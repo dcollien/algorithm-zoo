@@ -13,6 +13,9 @@ export interface Pixel {
   color: PixelColor;
 }
 
+export const isInBounds = (imageData: ImageData, x: number, y: number) =>
+  x >= 0 && y >= 0 && x < imageData.width && y < imageData.height;
+
 export const getPixelColor = (
   imageData: ImageData,
   x: number,
@@ -20,7 +23,7 @@ export const getPixelColor = (
 ): PixelColor => {
   const index = 4 * (x + y * imageData.width);
   const data = imageData.data;
-  if (index < 0 || index + 3 > data.length) {
+  if (!isInBounds(imageData, x, y)) {
     throw new Error(`Unable to retrieve pixel at (${x}, ${y})`);
   }
   return {
