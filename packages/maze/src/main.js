@@ -13,7 +13,7 @@ import {
   decompressUrlData,
   isCompressionSupported,
 } from "./data.js";
-import { sendMessage, getParent } from "./messaging.js";
+import { sendMessage, getParent, isEmbedded } from "./messaging.js";
 
 const size = 79;
 let currentMaze = null;
@@ -247,7 +247,19 @@ const init = (appId, appSetup, exhibit, isSetupMode) => {
     isRunning = false;
   };
 
+  // Learners complete the widget by finding the goal (OpenLearning marks it
+  // complete if the widget's completion setting asks for this message)
+  let hasReportedCompletion = false;
   const onStep = (stateData) => {
+    if (
+      stateData.action === "found" &&
+      !exhibit &&
+      !isSetupMode &&
+      !hasReportedCompletion
+    ) {
+      hasReportedCompletion = true;
+      sendMessage({ action: "complete", id: appId });
+    }
     if (typeof stateData.cost === "number") {
       document.getElementById("path-cost").innerText = stateData.cost;
       document.getElementById("path-cost-display").style.display = "";
@@ -574,7 +586,12 @@ const init = (appId, appSetup, exhibit, isSetupMode) => {
     });
   };
 
-  window.addEventListener("resize", resize);
+  // Report the height whenever it changes, so the iFrame fits the content
+  if (typeof ResizeObserver !== "undefined") {
+    new ResizeObserver(resize).observe(document.documentElement);
+  } else {
+    window.addEventListener("resize", resize);
+  }
   resize();
 };
 
@@ -604,7 +621,7 @@ if (!isSetupMode && queryString) {
     })
     .catch((err) => {
       console.error(err);
-      init("test", null, null, false);
+      init("standalone", null, null, false);
       swal(
         "Unable to open this maze",
         "The link may be incomplete or out of date. Showing a new maze instead.",
@@ -623,17 +640,25 @@ if (!isSetupMode && queryString) {
     }
   });
 
-  window.addEventListener("load", () => {
-    if (!isInited) {
-      setTimeout(() => {
-        if (!isInited) {
-          console.warn("Initialisation timed out. Running in standalone mode.");
-          console.info(
-            "This app is designed to run in an iframe or window launched from the learning environment. It will not function correctly in standalone mode.",
-          );
-          init("test", null, null, isSetupMode);
-        }
-      }, 1000);
-    }
-  });
+  const startStandalone = () => {
+    if (isInited) return;
+    isInited = true;
+    init("standalone", null, null, isSetupMode);
+  };
+
+  if (isEmbedded()) {
+    // Ask the host for its "init" message (with any setup data)
+    sendMessage({ action: "ready" });
+    // Hosts other than OpenLearning may never send one
+    setTimeout(() => {
+      if (!isInited) {
+        console.info(
+          'No "init" message from the embedding page. Running standalone.',
+        );
+        startStandalone();
+      }
+    }, 5000);
+  } else {
+    startStandalone();
+  }
 }

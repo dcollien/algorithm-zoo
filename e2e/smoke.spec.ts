@@ -33,10 +33,33 @@ const waitUntilStopped = (page: Page) =>
     timeout: 100_000,
   });
 
-test("landing page links to every demo", async ({ page }) => {
+test("index page links to every demo, and demos link back", async ({
+  page,
+}) => {
   await page.goto("");
-  await expect(page.getByRole("link")).toHaveCount(11);
-  await page.getByRole("link", { name: "Maze search playground" }).click();
+  for (const name of [
+    "Breadth-First Search",
+    "Depth-First Search (left-most first)",
+    "Depth-First Search (right-most first)",
+    "Depth-First Search (random order)",
+    "Uniform Cost Search",
+    "Best-First (Greedy) Search",
+    "A* Search",
+    "Rapidly-exploring Random Tree (RRT)",
+    "RRT*",
+    "Dubins Path",
+    "Maze search playground",
+  ]) {
+    await expect(
+      page.getByRole("link", {
+        name: new RegExp(`^${name.replace(/[()*]/g, "\\$&")}`),
+      }),
+    ).toBeVisible();
+  }
+  await page.getByRole("link", { name: /^A\* Search/ }).click();
+  await expect(page).toHaveTitle("A* Search - Algorithm Zoo");
+  await page.getByRole("link", { name: "← All demos" }).click();
+  await page.getByRole("link", { name: /^Maze search playground/ }).click();
   await expect(page.locator("#maze-canvas")).toBeVisible();
 });
 

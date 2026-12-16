@@ -1,74 +1,39 @@
-import { lazy, Suspense, type ComponentType } from "react";
+import { Suspense, useEffect } from "react";
+import { css } from "@emotion/css";
+import { demos } from "./demoList";
+import { IndexPage } from "./IndexPage";
+import { isEmbedded } from "./embed";
 
-type DemoComponent = ComponentType<{ demo: string }>;
-
-const searchDemo = lazy(() => import("./demos/GraphSearch/AllSearchDemos"));
-
-const demos: Record<string, { title: string; component: DemoComponent }> = {
-  "dfs-random": {
-    title: "Depth-First Search (random neighbour order)",
-    component: searchDemo,
-  },
-  "dfs-left": {
-    title: "Depth-First Search (left-most first)",
-    component: searchDemo,
-  },
-  "dfs-right": {
-    title: "Depth-First Search (right-most first)",
-    component: searchDemo,
-  },
-  bfs: { title: "Breadth-First Search", component: searchDemo },
-  "best-first-search": {
-    title: "Best-First (Greedy) Search",
-    component: searchDemo,
-  },
-  "uniform-cost-search": {
-    title: "Uniform Cost Search",
-    component: searchDemo,
-  },
-  "a-star-search": { title: "A* Search", component: searchDemo },
-  rrt: {
-    title: "Rapidly-exploring Random Tree (RRT)",
-    component: lazy(() => import("./demos/MotionPlanning/RRTDemo")),
-  },
-  "rrt-star": {
-    title: "RRT*",
-    component: lazy(() => import("./demos/MotionPlanning/RRTStarDemo")),
-  },
-  dubins: {
-    title: "Dubins Path",
-    component: lazy(() => import("./demos/Dubins/DubinsDemo")),
-  },
-};
-
-const DemoList = () => (
-  <>
-    <h1>Algorithm Zoo</h1>
-    <ul>
-      {Object.entries(demos).map(([key, { title }]) => (
-        <li key={key}>
-          <a href={`?demo=${key}`}>{title}</a>
-        </li>
-      ))}
-      <li>
-        <a href="maze/">Maze search playground</a>
-      </li>
-    </ul>
-  </>
-);
+const backLinkCss = css`
+  display: inline-block;
+  margin: 0.5rem 0 0.5rem 0.5rem;
+  font-size: 1.4rem;
+`;
 
 const App = ({ demo }: { demo: string }) => {
-  const DemoComponent = demos[demo]?.component;
+  const selected = demos[demo];
 
+  useEffect(() => {
+    document.title = selected
+      ? `${selected.title} - Algorithm Zoo`
+      : "Algorithm Zoo";
+  }, [selected]);
+
+  if (!selected) {
+    return <IndexPage />;
+  }
+
+  const DemoComponent = selected.component;
   return (
     <div className="App">
-      {DemoComponent ? (
-        <Suspense fallback={null}>
-          <DemoComponent demo={demo} />
-        </Suspense>
-      ) : (
-        <DemoList />
+      {!isEmbedded() && (
+        <a className={backLinkCss} href=".">
+          ← All demos
+        </a>
       )}
+      <Suspense fallback={null}>
+        <DemoComponent demo={demo} />
+      </Suspense>
     </div>
   );
 };

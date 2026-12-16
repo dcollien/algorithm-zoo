@@ -22,6 +22,7 @@ import { DataCollectionDiagram } from "../../components/DataCollectionDiagram/Da
 import type { IMember } from "../../algorithms/DiscreteSearch/nodeSets";
 import { toolbarContainer } from "../../styles/toolbar";
 import { usePlayer } from "../../hooks/usePlayer";
+import { reportCompletion } from "../../embed";
 
 interface IGraphSearchProps {
   search: ISearch;
@@ -179,6 +180,7 @@ export const GraphSearch = ({
     }
     if (!next.done) {
       setSearchStep(next.value);
+      if (isFinished(next.value)) reportCompletion();
     }
   };
 

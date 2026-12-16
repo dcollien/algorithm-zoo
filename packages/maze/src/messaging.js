@@ -6,6 +6,11 @@ export const getParent = () => {
   }
 };
 
+// True when running inside another page (e.g. an OpenLearning iFrame widget)
+export const isEmbedded = () => getParent() !== window;
+
+// Messages follow OpenLearning's iFrame widget API: stringified JSON sent to
+// the embedding window. Standalone, they're logged to the console instead.
 export const sendMessage = (message) => {
   const parent = getParent();
   const payload = JSON.stringify(message);

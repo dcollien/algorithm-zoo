@@ -27,6 +27,7 @@ import { v } from "../../utils/vector";
 import type { PixelColor } from "../../utils/imageData";
 import { StepPlayer } from "../../components/StepPlayer/StepPlayer";
 import { usePlayer } from "../../hooks/usePlayer";
+import { reportCompletion } from "../../embed";
 import { toolbarContainer } from "../../styles/toolbar";
 import { flowchart as RrtFlowchart } from "../../algorithms/SpaceFilling/rrtFlowchart";
 import { flowchart as RrtStarFlowchart } from "../../algorithms/SpaceFilling/rrtStarFlowchart";
@@ -369,6 +370,7 @@ export const RRTPlanning = ({
 
     const next = run.current.generator.next();
     if (next.done) {
+      reportCompletion();
       const { nodes, edges, status } = next.value;
       if (status === Status.GoalFound) {
         setPath(findTreePath(edges, nodes[nodes.length - 1]));

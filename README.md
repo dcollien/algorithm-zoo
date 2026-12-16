@@ -14,6 +14,13 @@ An npm workspaces monorepo with two apps, deployed together:
   - A Dubins path viewer (`?demo=dubins`).
 - [`packages/maze`](packages/maze): a grid maze playground. Draw or generate mazes and watch 13 search algorithms explore them (plain JS UI, TypeScript algorithms). Served at `/algorithm-zoo/maze/`. It can also be embedded in a learning environment, which sets it up via `postMessage`.
 
+## Embedding
+
+Every page can be put in an iframe. Embedded pages follow OpenLearning's [iFrame widget messages](https://help.openlearning.com/articles/iframe-widgets-for-developers-resize-completion-sharing-and-configuration):
+
+- All pages send `ready`, then `resize` whenever their height changes, and `complete` once the learner runs an algorithm to the end (the maze: when a search finds the goal).
+- The maze reads `setup.hiddenAlgos` from `init`, shares the learner's maze as a `text/html` attachment, and has a setup view at `maze/?setup` that sends `set` messages.
+
 ## Development
 
 Needs Node 22 or later.
