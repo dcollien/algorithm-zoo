@@ -10,11 +10,11 @@ export interface IMember {
 export enum DataType {
   Stack = "stack",
   Queue = "queue",
-  PriorityQueue = "pqueue"
+  PriorityQueue = "pqueue",
 }
 
 export interface NodeSet {
-  dataType: DataType,
+  dataType: DataType;
   isEmpty(): boolean;
   insert: (node: GraphNode, rank?: number) => void;
   remove: () => GraphNode;
@@ -62,7 +62,7 @@ export class PriorityNodeSet implements NodeSet {
     for (const [graphNode, heapNode] of this.nodes.entries()) {
       memberArray.push({
         value: graphNode,
-        rank: heapNode.key
+        rank: heapNode.key,
       });
     }
     return memberArray;
@@ -94,7 +94,7 @@ export class StackNodeSet implements NodeSet {
   }
 
   members() {
-    return this.stack.map(node => ({ value: node }));
+    return this.stack.map((node) => ({ value: node }));
   }
 }
 
@@ -123,6 +123,6 @@ export class QueueNodeSet implements NodeSet {
   }
 
   members() {
-    return this.queue.map(node => ({ value: node }));
+    return this.queue.map((node) => ({ value: node }));
   }
 }

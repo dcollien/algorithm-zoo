@@ -1,16 +1,16 @@
-const decisions: {[key: string]: {[key: string] : number}} = {
-  "iterationCheck": {
-    "Yes": 2,
-    "No": 3
+const decisions: { [key: string]: { [key: string]: number } } = {
+  iterationCheck: {
+    Yes: 2,
+    No: 3,
   },
-  "canConnect": {
-    "Yes": 7,
-    "No": 8
+  canConnect: {
+    Yes: 7,
+    No: 8,
   },
-  "goalCheck": {
-    "Yes": 13,
-    "No": 14
-  }
+  goalCheck: {
+    Yes: 13,
+    No: 14,
+  },
 };
 
 export const flowchart = (status?: string, decision?: string) => `
@@ -49,6 +49,6 @@ goalCheck-- Yes -->success;
 goalCheck-- No -->increment;
 increment-->iterationCheck;
 
-${status ? `style ${status} stroke:#f66,stroke-width:2px` : ''}
-${status && decision !== undefined && decisions[status] ? `linkStyle ${decisions[status][decision]} stroke:#f66` : ''}
+${status ? `style ${status} stroke:#f66,stroke-width:2px` : ""}
+${status && decision !== undefined && decisions[status] ? `linkStyle ${decisions[status][decision]} stroke:#f66` : ""}
 `;

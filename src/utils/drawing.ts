@@ -1,4 +1,14 @@
-export const drawArrow = (ctx: CanvasRenderingContext2D, arrowLength: number, startX: number, startY: number, endX: number, endY: number, startOffset=0, endOffset=0, leftShift=0) => {
+export const drawArrow = (
+  ctx: CanvasRenderingContext2D,
+  arrowLength: number,
+  startX: number,
+  startY: number,
+  endX: number,
+  endY: number,
+  startOffset = 0,
+  endOffset = 0,
+  leftShift = 0,
+) => {
   const angle = Math.atan2(endY - startY, endX - startX);
 
   const shiftX = -Math.sin(angle) * leftShift;

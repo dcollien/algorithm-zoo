@@ -9,12 +9,12 @@ import { directedGraph } from "./directedGraph";
 
 const UNINFORMED_EXAMPLES = {
   "Example 1: Bidirected Graph": droneGraph,
-  "Example 2: Binary Tree": binaryTree
+  "Example 2: Binary Tree": binaryTree,
 };
 
 const INFORMED_EXAMPLES = {
   "Example 1: Directed Graph": droneGraphCosts,
-  "Example 2: Directed Graph": directedGraph
+  "Example 2: Directed Graph": directedGraph,
 };
 
 const demos = {
@@ -59,13 +59,13 @@ const demos = {
       searchStrategy={SearchStrategy.A_STAR}
       examples={INFORMED_EXAMPLES}
     />
-  )
+  ),
 };
 
 const isDemo = (demo: string): demo is keyof typeof demos => demo in demos;
 
 const Demos: React.FC<{ demo: string }> = (props) => {
   return <>{isDemo(props.demo) && demos[props.demo]()}</>;
-}
+};
 
 export default Demos;

@@ -1,19 +1,15 @@
 import type {
   HTMLAttributes,
   MouseEventHandler,
-  KeyboardEventHandler} from "react";
-import React, {
-  useEffect,
-  useState,
-  useReducer,
-  useRef
+  KeyboardEventHandler,
 } from "react";
+import React, { useEffect, useState, useReducer, useRef } from "react";
 import { css } from "@emotion/css";
 import { AnimatedCanvas } from "../AnimatedCanvas/AnimatedCanvas";
 import type { VectLike } from "../../utils/vector";
 import { v } from "../../utils/vector";
 import { M } from "../../utils/math";
-import type { PixelColor} from "../../utils/imageData";
+import type { PixelColor } from "../../utils/imageData";
 import { getRect, isMatchingColor } from "../../utils/imageData";
 
 import { Button } from "@ariakit/react";
@@ -23,7 +19,7 @@ import {
   faArrowUp,
   faArrowDown,
   faArrowLeft,
-  faArrowRight
+  faArrowRight,
 } from "@fortawesome/free-solid-svg-icons";
 
 const floorplanCss = css`
@@ -59,14 +55,14 @@ enum Action {
   COLLISION = 4,
   CHANGE_FLOORPLAN = 5,
   RESET = 6,
-  CHANGE_SETTING = 7
+  CHANGE_SETTING = 7,
 }
 
 enum Command {
   FORWARD = "forward",
   REVERSE = "reverse",
   LEFT = "left",
-  RIGHT = "right"
+  RIGHT = "right",
 }
 
 interface ICommands {
@@ -161,7 +157,7 @@ const actionGuards = {
   [Action.CHANGE_FLOORPLAN]: (action: IAction): action is IFloorplanChange =>
     action.action === Action.CHANGE_FLOORPLAN,
   [Action.CHANGE_SETTING]: (action: IAction): action is IChangeSeting =>
-    action.action === Action.CHANGE_SETTING
+    action.action === Action.CHANGE_SETTING,
 };
 
 const TapButton: React.FC<{
@@ -233,7 +229,7 @@ class State implements IState {
         this.collide(action.collision);
         this.state.lastCollision = {
           x: action.collision.x,
-          y: action.collision.y
+          y: action.collision.y,
         };
       },
       [Action.CHANGE_FLOORPLAN]: (action: IAction) => {
@@ -245,7 +241,7 @@ class State implements IState {
         if (action.isMovementEnabled !== undefined) {
           this.state.isMovementEnabled = action.isMovementEnabled;
         }
-      }
+      },
     };
   }
 
@@ -325,39 +321,39 @@ class State implements IState {
 
 const handleKeyBindings = <T,>(
   event: React.KeyboardEvent<T>,
-  dispatch: React.Dispatch<IAction>
+  dispatch: React.Dispatch<IAction>,
 ) => {
   if (event.repeat) return;
 
   const action: ICommandAgent = {
     command: Command.FORWARD,
     action: Action.COMMAND_AGENT,
-    isActive: event.type === "keydown"
+    isActive: event.type === "keydown",
   };
 
   switch (event.key.toLowerCase()) {
     case "w":
       dispatch({
         ...action,
-        command: Command.FORWARD
+        command: Command.FORWARD,
       });
       break;
     case "s":
       dispatch({
         ...action,
-        command: Command.REVERSE
+        command: Command.REVERSE,
       });
       break;
     case "a":
       dispatch({
         ...action,
-        command: Command.LEFT
+        command: Command.LEFT,
       });
       break;
     case "d":
       dispatch({
         ...action,
-        command: Command.RIGHT
+        command: Command.RIGHT,
       });
       break;
   }
@@ -367,22 +363,22 @@ const detectCollision = (
   floorplan: ImageData,
   color: PixelColor,
   position: VectLike,
-  radius: number
+  radius: number,
 ) => {
   const [x1, x2] = M.clamp(
     [position.x - radius, position.x + radius],
-    floorplan.width
+    floorplan.width,
   ).map(Math.floor);
   const [y1, y2] = M.clamp(
     [position.y - radius, position.y + radius],
-    floorplan.height
+    floorplan.height,
   ).map(Math.floor);
 
   const rect = getRect(floorplan, x1, y1, x2, y2);
 
   const collisionPixel = rect.find(
-    pixel =>
-      isMatchingColor(pixel.color, color) && v.dist(pixel, position) < radius
+    (pixel) =>
+      isMatchingColor(pixel.color, color) && v.dist(pixel, position) < radius,
   );
 
   if (collisionPixel) {
@@ -396,7 +392,7 @@ const handleStateUpdate = (
   dt: number,
   state: IState,
   dispatch: React.Dispatch<IAction>,
-  onAgentMove: (agent: IAgent) => void
+  onAgentMove: (agent: IAgent) => void,
 ) => {
   const { forward, reverse, left, right } = state.getCommands();
   const floorplan = state.getFloorplan();
@@ -408,16 +404,16 @@ const handleStateUpdate = (
       {
         r: 0,
         g: 0,
-        b: 0
+        b: 0,
       },
       agent.position,
-      agent.radius
+      agent.radius,
     );
 
     if (hitCoord) {
       dispatch({
         action: Action.COLLISION,
-        collision: hitCoord
+        collision: hitCoord,
       });
 
       return;
@@ -433,13 +429,13 @@ const handleStateUpdate = (
     if (state.isSteering) {
       dispatch({
         action: Action.DRIVE_AGENT,
-        angle: -torque
+        angle: -torque,
       });
     } else {
       dispatch({
         action: Action.TRANSLATE_AGENT,
         x: -thrust,
-        y: 0
+        y: 0,
       });
     }
     didMove = true;
@@ -447,13 +443,13 @@ const handleStateUpdate = (
     if (state.isSteering) {
       dispatch({
         action: Action.DRIVE_AGENT,
-        angle: torque
+        angle: torque,
       });
     } else {
       dispatch({
         action: Action.TRANSLATE_AGENT,
         x: thrust,
-        y: 0
+        y: 0,
       });
     }
     didMove = true;
@@ -464,13 +460,13 @@ const handleStateUpdate = (
     if (state.isSteering) {
       dispatch({
         action: Action.DRIVE_AGENT,
-        distance: thrust
+        distance: thrust,
       });
     } else {
       dispatch({
         action: Action.TRANSLATE_AGENT,
         y: -thrust,
-        x: 0
+        x: 0,
       });
     }
     didMove = true;
@@ -478,13 +474,13 @@ const handleStateUpdate = (
     if (state.isSteering) {
       dispatch({
         action: Action.DRIVE_AGENT,
-        distance: -thrust
+        distance: -thrust,
       });
     } else {
       dispatch({
         action: Action.TRANSLATE_AGENT,
         y: thrust,
-        x: 0
+        x: 0,
       });
     }
     didMove = true;
@@ -497,19 +493,19 @@ const handleStateUpdate = (
 
 const getInitialState: (
   agent: IAgent,
-  isSteering: boolean
+  isSteering: boolean,
 ) => IStateRepresentation = (agent, isSteering) => ({
   commands: {
     forward: false,
     reverse: false,
     left: false,
-    right: false
+    right: false,
   },
   agent,
   lastCollision: null,
   floorplan: null,
   isMovementEnabled: true,
-  isSteering
+  isSteering,
 });
 
 const initializer = (initialState: IStateRepresentation) => {
@@ -565,9 +561,8 @@ export const Floorplan: React.FC<IFloorplanProps> = ({
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [image, setImage] = useState<HTMLImageElement | null>(null);
-  const [isImageUpdateRequired, setIsImageUpdateRequired] = useState<boolean>(
-    true
-  );
+  const [isImageUpdateRequired, setIsImageUpdateRequired] =
+    useState<boolean>(true);
 
   useEffect(() => {
     const img = new Image();
@@ -583,12 +578,12 @@ export const Floorplan: React.FC<IFloorplanProps> = ({
 
   const [isFocussed, setIsFocussed] = useState<boolean>(true);
   const [dragStart, setDragStart] = useState<{ x: number; y: number } | null>(
-    null
+    null,
   );
   const [state, dispatch] = useReducer(
     reducer,
     getInitialState(agent, isSteering),
-    initializer
+    initializer,
   );
 
   const onFocus = () => {
@@ -602,7 +597,7 @@ export const Floorplan: React.FC<IFloorplanProps> = ({
   useEffect(() => {
     dispatch({
       action: Action.RESET,
-      initialState: getInitialState(agent, isSteering)
+      initialState: getInitialState(agent, isSteering),
     });
     setIsImageUpdateRequired(true);
   }, [agent, isSteering]);
@@ -610,7 +605,7 @@ export const Floorplan: React.FC<IFloorplanProps> = ({
   useEffect(() => {
     dispatch({
       action: Action.CHANGE_SETTING,
-      isMovementEnabled: isMovementEnabled
+      isMovementEnabled: isMovementEnabled,
     });
   }, [isMovementEnabled]);
 
@@ -628,13 +623,13 @@ export const Floorplan: React.FC<IFloorplanProps> = ({
     onUpdate(dt);
   };
 
-  const onMouseDown: MouseEventHandler<HTMLCanvasElement> = event => {
+  const onMouseDown: MouseEventHandler<HTMLCanvasElement> = (event) => {
     const rect = canvasRef.current?.getBoundingClientRect();
 
     if (rect) {
       const position = {
         x: event.clientX - rect.left,
-        y: event.clientY - rect.top
+        y: event.clientY - rect.top,
       };
       onSelectPosition && onSelectPosition(position);
       setDragStart(position);
@@ -642,7 +637,7 @@ export const Floorplan: React.FC<IFloorplanProps> = ({
     props.onClick && props.onClick(event);
   };
 
-  const onMouseMove: MouseEventHandler<HTMLCanvasElement> = event => {
+  const onMouseMove: MouseEventHandler<HTMLCanvasElement> = (event) => {
     if (!dragStart) return;
 
     const rect = canvasRef.current?.getBoundingClientRect();
@@ -653,13 +648,13 @@ export const Floorplan: React.FC<IFloorplanProps> = ({
           x1: dragStart.x,
           y1: dragStart.y,
           x2: event.clientX - rect.left,
-          y2: event.clientY - rect.top
+          y2: event.clientY - rect.top,
         });
     }
     props.onClick && props.onClick(event);
   };
 
-  const onMouseUp: MouseEventHandler<HTMLCanvasElement> = event => {
+  const onMouseUp: MouseEventHandler<HTMLCanvasElement> = (event) => {
     if (!dragStart) return;
 
     const rect = canvasRef.current?.getBoundingClientRect();
@@ -670,7 +665,7 @@ export const Floorplan: React.FC<IFloorplanProps> = ({
           x1: dragStart.x,
           y1: dragStart.y,
           x2: event.clientX - rect.left,
-          y2: event.clientY - rect.top
+          y2: event.clientY - rect.top,
         });
     }
 
@@ -678,13 +673,13 @@ export const Floorplan: React.FC<IFloorplanProps> = ({
     props.onClick && props.onClick(event);
   };
 
-  const onKeyDown: KeyboardEventHandler<HTMLDivElement> = event => {
+  const onKeyDown: KeyboardEventHandler<HTMLDivElement> = (event) => {
     event.stopPropagation();
     props.onKeyDown && props.onKeyDown(event);
     handleKeyBindings(event, dispatch);
   };
 
-  const onKeyUp: KeyboardEventHandler<HTMLDivElement> = event => {
+  const onKeyUp: KeyboardEventHandler<HTMLDivElement> = (event) => {
     props.onKeyUp && props.onKeyUp(event);
     handleKeyBindings(event, dispatch);
   };
@@ -693,7 +688,7 @@ export const Floorplan: React.FC<IFloorplanProps> = ({
     dispatch({
       action: Action.COMMAND_AGENT,
       isActive: true,
-      command
+      command,
     });
   };
 
@@ -701,7 +696,7 @@ export const Floorplan: React.FC<IFloorplanProps> = ({
     dispatch({
       action: Action.COMMAND_AGENT,
       isActive: false,
-      command
+      command,
     });
   };
 
@@ -718,7 +713,7 @@ export const Floorplan: React.FC<IFloorplanProps> = ({
         onFloorplanChange && onFloorplanChange(floorplan);
         dispatch({
           action: Action.CHANGE_FLOORPLAN,
-          floorplan
+          floorplan,
         });
         setIsImageUpdateRequired(false);
       }

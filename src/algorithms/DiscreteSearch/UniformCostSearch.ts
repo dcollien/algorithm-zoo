@@ -1,7 +1,6 @@
-import type { ISearch} from "./search";
+import type { ISearch } from "./search";
 import { search, Status } from "./search";
 import { PriorityNodeSet } from "./nodeSets";
-
 
 const flowchart = {
   mermaid: `
@@ -39,18 +38,18 @@ const flowchart = {
     Status.Expand,
     Status.Neighbours,
     Status.NoPath,
-    Status.Goal
+    Status.Goal,
   ]),
   decisions: {
     [Status.IsGoal]: {
-      "Yes": 3,
-      "No": 4
+      Yes: 3,
+      No: 4,
     },
     [Status.IsEmpty]: {
-      "Yes": 5,
-      "No": 6
-    }
-  }
+      Yes: 5,
+      No: 6,
+    },
+  },
 };
 
 export const UniformCostSearch: ISearch = {
@@ -58,5 +57,5 @@ export const UniformCostSearch: ISearch = {
   *search(start, isGoal) {
     const prioritySet = new PriorityNodeSet();
     yield* search(start, prioritySet, isGoal);
-  }
+  },
 };

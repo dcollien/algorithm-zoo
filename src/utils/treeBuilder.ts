@@ -6,7 +6,7 @@ export const buildTree = (
   depth: number,
   branching: number,
   rowHeight: number,
-  width: number
+  width: number,
 ): DrawnGraph => {
   const graph: DrawnGraphNode[] = [];
 
@@ -17,14 +17,14 @@ export const buildTree = (
     const offsetX = width / numNodes;
 
     for (let i = 0; i < numNodes; i++) {
-      const label = new Array(Math.floor(nodeIndex / alphabet.length) + 1).fill(
-        alphabet[nodeIndex % alphabet.length].toUpperCase()
-      ).join('');
+      const label = new Array(Math.floor(nodeIndex / alphabet.length) + 1)
+        .fill(alphabet[nodeIndex % alphabet.length].toUpperCase())
+        .join("");
       const node: DrawnGraphNode = {
         x: offsetX * i + offsetX / 2,
         y: rowHeight * layer + rowHeight / 2,
         label,
-        edges: []
+        edges: [],
       };
 
       const parentIndex = Math.ceil(nodeIndex / branching) - 1;
@@ -32,7 +32,7 @@ export const buildTree = (
       if (parentIndex >= 0) {
         const parent = graph[parentIndex];
         parent.edges?.push({
-          destination: node
+          destination: node,
         });
       }
 

@@ -4,22 +4,18 @@ import type {
   DrawnGraph,
   NodeStyle,
   EdgeStyle,
-  DrawnGraphNode
+  DrawnGraphNode,
 } from "../../components/Graph/Graph";
-import {
-  Graph
-} from "../../components/Graph/Graph";
+import { Graph } from "../../components/Graph/Graph";
 import { NodeInfo } from "../../components/Graph/NodeInfo";
 import { StepPlayer } from "../../components/StepPlayer/StepPlayer";
 import { Mermaid } from "../../components/Mermaid/Mermaid";
 import { css } from "@emotion/css";
 import type {
   ISearch,
-  SearchStepResult
+  SearchStepResult,
 } from "../../algorithms/DiscreteSearch/search";
-import {
-  startResult
-} from "../../algorithms/DiscreteSearch/search";
+import { startResult } from "../../algorithms/DiscreteSearch/search";
 import type { GraphNode, Edge } from "../../dataStructures/Graph";
 import { DataCollectionDiagram } from "../../components/DataCollectionDiagram/DataCollectionDiagram";
 import type { IMember } from "../../algorithms/DiscreteSearch/nodeSets";
@@ -41,7 +37,7 @@ interface IGraphSearchProps {
 const rowCss = css({
   display: "flex",
   justifyContent: "center",
-  flexWrap: "wrap"
+  flexWrap: "wrap",
 });
 
 const toolbarCss = css`
@@ -73,7 +69,7 @@ const convertCollectionMember = (member: IMember) => {
   const node: DrawnGraphNode = member.value;
   return {
     rank: member.rank,
-    value: node.label || ""
+    value: node.label || "",
   };
 };
 
@@ -85,7 +81,7 @@ export const GraphSearch: React.FC<IGraphSearchProps> = ({
   heuristic,
   children,
   width = 720,
-  height = 240
+  height = 240,
 }) => {
   const isGoal = useCallback((node: GraphNode) => goals.has(node), [goals]);
   const [isRendering, setIsRendering] = useState(true);
@@ -94,14 +90,14 @@ export const GraphSearch: React.FC<IGraphSearchProps> = ({
   const [playInterval, setPlayInterval] = useState<number | undefined>();
   const [canStep, setCanStep] = useState(true);
   const [searchGenerator, setSearchGenerator] = useState(() =>
-    search.search(start, isGoal, heuristic)
+    search.search(start, isGoal, heuristic),
   );
   const [searchStep, setSearchStep] = useState<SearchStepResult>(startResult);
   const [nodeStyles, setNodeStyles] = useState<Map<GraphNode, NodeStyle>>(
-    () => new Map<GraphNode, NodeStyle>()
+    () => new Map<GraphNode, NodeStyle>(),
   );
   const [edgeStyles, setEdgeStyles] = useState<Map<Edge, EdgeStyle>>(
-    () => new Map<Edge, EdgeStyle>()
+    () => new Map<Edge, EdgeStyle>(),
   );
 
   const isStepInFlowchart = useCallback(
@@ -111,17 +107,17 @@ export const GraphSearch: React.FC<IGraphSearchProps> = ({
         search.flowchart?.steps.has(candidateSearchStep.status)
       );
     },
-    [search]
+    [search],
   );
 
   useEffect(() => {
-    setEdgeStyles(edgeStyles => {
+    setEdgeStyles((edgeStyles) => {
       edgeStyles.clear();
 
-      graph.forEach(node => {
-        node.edges?.forEach(edge => {
+      graph.forEach((node) => {
+        node.edges?.forEach((edge) => {
           edgeStyles.set(edge, {
-            stroke: "#999"
+            stroke: "#999",
           });
         });
       });
@@ -129,7 +125,7 @@ export const GraphSearch: React.FC<IGraphSearchProps> = ({
       // Style the closed set
       if (searchStep.closedSet !== undefined) {
         searchStep.closedSet.forEach((node: GraphNode) => {
-          node.edges?.forEach(edge => {
+          node.edges?.forEach((edge) => {
             edgeStyles.delete(edge);
           });
         });
@@ -142,10 +138,10 @@ export const GraphSearch: React.FC<IGraphSearchProps> = ({
         const nextNode = i < path.length ? path[nextIndex] : null;
 
         if (nextNode) {
-          node.edges?.forEach(edge => {
+          node.edges?.forEach((edge) => {
             if (edge.destination === nextNode) {
               edgeStyles.set(edge, {
-                stroke: "#0f4"
+                stroke: "#0f4",
               });
             }
           });
@@ -154,9 +150,9 @@ export const GraphSearch: React.FC<IGraphSearchProps> = ({
 
       // Style the neighbours
       if (searchStep.neighbours !== undefined) {
-        searchStep.neighbours.forEach(edge => {
+        searchStep.neighbours.forEach((edge) => {
           edgeStyles.set(edge, {
-            stroke: "red"
+            stroke: "red",
           });
         });
       }
@@ -164,13 +160,13 @@ export const GraphSearch: React.FC<IGraphSearchProps> = ({
       return edgeStyles;
     });
 
-    setNodeStyles(nodeStyles => {
+    setNodeStyles((nodeStyles) => {
       nodeStyles.clear();
 
-      graph.forEach(node => {
+      graph.forEach((node) => {
         nodeStyles.set(node, {
           fill: "#eee",
-          stroke: "#999"
+          stroke: "#999",
         });
       });
 
@@ -188,7 +184,7 @@ export const GraphSearch: React.FC<IGraphSearchProps> = ({
           .forEach((member: { value: GraphNode; rank?: number }) => {
             nodeStyles.set(member.value, {
               fill: "#ccf",
-              labelColor: "black"
+              labelColor: "black",
             });
           });
       }
@@ -197,7 +193,7 @@ export const GraphSearch: React.FC<IGraphSearchProps> = ({
       if (searchStep.currentNode !== null) {
         nodeStyles.set(searchStep.currentNode, {
           fill: "#44f",
-          labelColor: "white"
+          labelColor: "white",
         });
       }
 
@@ -207,7 +203,7 @@ export const GraphSearch: React.FC<IGraphSearchProps> = ({
 
   const onStop = useCallback(() => {
     setIsPlaying(false);
-    setPlayInterval(playInterval => {
+    setPlayInterval((playInterval) => {
       window.clearInterval(playInterval);
       return undefined;
     });
@@ -270,7 +266,7 @@ export const GraphSearch: React.FC<IGraphSearchProps> = ({
   }, [canStep, isPlaying, onStop, playInterval]);
 
   const startPlay = useCallback(() => {
-    setPlayInterval(playInterval => {
+    setPlayInterval((playInterval) => {
       if (playInterval !== undefined) {
         window.clearInterval(playInterval);
       }
@@ -278,7 +274,7 @@ export const GraphSearch: React.FC<IGraphSearchProps> = ({
         () => {
           onStep();
         },
-        speed === 0 ? 500 : 100
+        speed === 0 ? 500 : 100,
       );
     });
   }, [onStep, speed]);
@@ -298,14 +294,14 @@ export const GraphSearch: React.FC<IGraphSearchProps> = ({
 
   if (isStepInFlowchart(searchStep)) {
     styledChartSections.push(
-      `style ${searchStep?.status} stroke:#f66,stroke-width:2px`
+      `style ${searchStep?.status} stroke:#f66,stroke-width:2px`,
     );
     if (searchStep?.choice !== undefined) {
       const decisionKey = searchStep?.choice ? "Yes" : "No";
       const decisions = search.flowchart?.decisions[searchStep?.status];
       if (decisions) {
         styledChartSections.push(
-          `linkStyle ${decisions[decisionKey]} stroke:#f66`
+          `linkStyle ${decisions[decisionKey]} stroke:#f66`,
         );
       }
     }

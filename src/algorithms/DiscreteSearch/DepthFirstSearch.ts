@@ -1,4 +1,4 @@
-import type { ISearch} from "./search";
+import type { ISearch } from "./search";
 import { search, Status } from "./search";
 import { StackNodeSet } from "./nodeSets";
 import type { GraphNode } from "../../dataStructures/Graph";
@@ -46,18 +46,18 @@ const flowchart = {
     Status.Expand,
     Status.Neighbours,
     Status.NoPath,
-    Status.Goal
+    Status.Goal,
   ]),
   decisions: {
     [Status.IsGoal]: {
-      "Yes": 3,
-      "No": 4
+      Yes: 3,
+      No: 4,
     },
     [Status.IsEmpty]: {
-      "Yes": 5,
-      "No": 6
-    }
-  }
+      Yes: 5,
+      No: 6,
+    },
+  },
 };
 
 export const DepthFirstSearchRandom: ISearch = {
@@ -72,20 +72,20 @@ export const DepthFirstSearchRandom: ISearch = {
       return edges;
     };
     yield* search(start, stack, isGoal, expandNode);
-  }
+  },
 };
 
 export const DepthFirstSearchReversed: ISearch = {
   flowchart,
   *search(start, isGoal) {
     const stack = new StackNodeSet();
-        // randomly order the expanded nodes
-        const expandNode = (node: GraphNode) => {
-          const edges = [...(node.edges ?? [])];
-          return edges.reverse();
-        };
+    // randomly order the expanded nodes
+    const expandNode = (node: GraphNode) => {
+      const edges = [...(node.edges ?? [])];
+      return edges.reverse();
+    };
     yield* search(start, stack, isGoal, expandNode);
-  }
+  },
 };
 
 export const DepthFirstSearch: ISearch = {
@@ -93,5 +93,5 @@ export const DepthFirstSearch: ISearch = {
   *search(start, isGoal) {
     const stack = new StackNodeSet();
     yield* search(start, stack, isGoal);
-  }
+  },
 };

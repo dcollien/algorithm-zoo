@@ -7,114 +7,114 @@ const a: DrawnGraphNode = {
   label: "A",
   x: 150,
   y: 50,
-  edges: []
+  edges: [],
 };
 
 const b: DrawnGraphNode = {
   label: "B",
   x: a.x,
   y: a.y + 100,
-  edges: []
+  edges: [],
 };
 
 const c: DrawnGraphNode = {
   label: "C",
   x: b.x,
   y: b.x + 100,
-  edges: []
+  edges: [],
 };
 
 const d: DrawnGraphNode = {
   label: "D",
   x: b.x + 200,
   y: b.y - 15,
-  edges: []
+  edges: [],
 };
 
 const e: DrawnGraphNode = {
   label: "E",
   x: 50,
   y: c.y + 100,
-  edges: []
+  edges: [],
 };
 
 const f: DrawnGraphNode = {
   label: "F",
   x: c.x,
   y: c.y + 125,
-  edges: []
+  edges: [],
 };
 
 const g: DrawnGraphNode = {
   label: "G",
   x: d.x,
   y: d.y + 100,
-  edges: []
+  edges: [],
 };
 
 const h: DrawnGraphNode = {
   label: "H",
   x: g.x - 100,
   y: g.y + 100,
-  edges: []
+  edges: [],
 };
 
 const i: DrawnGraphNode = {
   label: "I",
   x: g.x + 100,
   y: g.y + 10,
-  edges: []
+  edges: [],
 };
 
 const j: DrawnGraphNode = {
   label: "J",
   x: g.x,
   y: h.y + 35,
-  edges: []
+  edges: [],
 };
 
 const k: DrawnGraphNode = {
   label: "K",
   x: i.x,
   y: j.y + 35,
-  edges: []
+  edges: [],
 };
 
 a.edges = [
   {
     label: "1",
     weight: 1,
-    destination: b
-  }
+    destination: b,
+  },
 ];
 b.edges = [
   {
     label: "1",
     weight: 1,
-    destination: c
+    destination: c,
   },
   {
     label: "3",
     weight: 3,
-    destination: d
-  }
+    destination: d,
+  },
 ];
 c.edges = [
   {
     label: "1",
     weight: 1,
-    destination: e
+    destination: e,
   },
   {
     label: "2",
     weight: 2,
-    destination: f
-  }
+    destination: f,
+  },
 ];
 d.edges = [{ label: "1", weight: 1, destination: g }];
 g.edges = [
   { label: "2", weight: 2, destination: h },
-  { label: "2", weight: 2, destination: i }
+  { label: "2", weight: 2, destination: i },
 ];
 h.edges = [{ label: "1", weight: 1, destination: j }];
 j.edges = [{ label: "1", weight: 1, destination: k }];
@@ -132,7 +132,7 @@ const greedyHeuristic = {
       in the order of the geometrically closest to the goal first.
     </>
   ),
-  func: (goal: GraphNode) => euclidean(goal)
+  func: (goal: GraphNode) => euclidean(goal),
 };
 
 const aStarHeuristic = {
@@ -147,7 +147,7 @@ const aStarHeuristic = {
       finding the shortest cost path.
     </>
   ),
-  func: (goal: GraphNode) => (node: GraphNode) => euclidean(goal)(node) / 150
+  func: (goal: GraphNode) => (node: GraphNode) => euclidean(goal)(node) / 150,
 };
 
 export const droneGraphCosts = {
@@ -158,6 +158,6 @@ export const droneGraphCosts = {
   height: 540,
   heuristics: {
     [SearchStrategy.A_STAR]: aStarHeuristic,
-    [SearchStrategy.BEST_FIRST]: greedyHeuristic
-  }
+    [SearchStrategy.BEST_FIRST]: greedyHeuristic,
+  },
 };

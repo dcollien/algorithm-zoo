@@ -19,7 +19,7 @@ export enum Status {
   BetterNeighbour = "betterNeighbour",
   SkipNeighbour = "skipNeighbour",
   NewNeighbour = "newNeighbour",
-  Goal = "goal"
+  Goal = "goal",
 }
 
 function getPathNodes(destination: GraphNode, paths: Map<GraphNode, Path>) {
@@ -62,7 +62,7 @@ export const startResult = {
   status: Status.Start,
   currentNode: null,
   openSet: null,
-  getBestPath: () => []
+  getBestPath: () => [],
 };
 
 export function* search(
@@ -70,7 +70,7 @@ export function* search(
   openSet: NodeSet,
   isGoal: (node: GraphNode) => boolean,
   expandNode?: (node: GraphNode) => Edge[],
-  calculateRank?: (node: GraphNode, pathCost: number) => number
+  calculateRank?: (node: GraphNode, pathCost: number) => number,
 ): Generator<SearchStepResult> {
   const paths = new Map<GraphNode, Path>();
   const closedSet = new Set<GraphNode>();
@@ -80,8 +80,8 @@ export function* search(
     {
       neighbours,
       choice,
-      currentNeighbour
-    }: { neighbours?: Edge[]; choice?: boolean; currentNeighbour?: GraphNode }
+      currentNeighbour,
+    }: { neighbours?: Edge[]; choice?: boolean; currentNeighbour?: GraphNode },
   ) => ({
     status,
     currentNode: current,
@@ -91,7 +91,7 @@ export function* search(
     currentCost: currentPath?.cost,
     neighbours,
     choice,
-    currentNeighbour
+    currentNeighbour,
   });
 
   const getBestPath = () => getPathNodes(current, paths);
@@ -101,7 +101,7 @@ export function* search(
 
   let current = start;
   let currentPath: Path | undefined = {
-    cost: 0
+    cost: 0,
   };
   paths.set(current, currentPath);
 
@@ -148,14 +148,14 @@ export function* search(
 
           yield stepResult(Status.BetterNeighbour, {
             neighbours,
-            currentNeighbour: neighbour
+            currentNeighbour: neighbour,
           });
         } else {
           // otherwise skip this neighbour and
           // use the other path
           yield stepResult(Status.SkipNeighbour, {
             neighbours,
-            currentNeighbour: neighbour
+            currentNeighbour: neighbour,
           });
         }
       } else {
@@ -163,12 +163,12 @@ export function* search(
         openSet.insert(neighbour, rank);
         paths.set(neighbour, {
           cost: pathCost,
-          previous: current
+          previous: current,
         });
 
         yield stepResult(Status.NewNeighbour, {
           neighbours,
-          currentNeighbour: neighbour
+          currentNeighbour: neighbour,
         });
       }
     }
@@ -181,17 +181,17 @@ export function* search(
 
 export interface ISearch {
   flowchart?: {
-    mermaid: string,
-    steps: Set<Status>,
+    mermaid: string;
+    steps: Set<Status>;
     decisions: {
       [key in Status]?: {
-        [key: string]: number
-      }
-    }
-  },
+        [key: string]: number;
+      };
+    };
+  };
   search(
     start: GraphNode,
     isGoal: (node: GraphNode) => boolean,
-    heuristic?: (node: GraphNode) => number
+    heuristic?: (node: GraphNode) => number,
   ): Generator<SearchStepResult>;
 }

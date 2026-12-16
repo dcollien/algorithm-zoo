@@ -15,7 +15,7 @@ export function cubicBezier(
   p0: VectLike,
   p1: VectLike,
   p2: VectLike,
-  p3: VectLike
+  p3: VectLike,
 ) {
   const q0 = v.mul(p0, M.cube(1 - t));
   const q1 = v.mul(p1, 3 * M.sq(1 - t) * t);
@@ -32,7 +32,7 @@ export function cubicBezier(
  * @param p1 control point
  * @param p2 control point
  * @param p3 end
- * @param tolerance 
+ * @param tolerance
  */
 export function cubicBezierAtX(
   x: number,
@@ -40,7 +40,7 @@ export function cubicBezierAtX(
   p1: VectLike,
   p2: VectLike,
   p3: VectLike,
-  tolerance = 0.05
+  tolerance = 0.05,
 ) {
   let t = 0.5;
   let lower = 0.0;
@@ -67,7 +67,7 @@ export function cubicBezierAtX(
  *  [r0, r1], and
  *  [q0, q2]
  * respectively.
- * 
+ *
  * @param t parameter of subdivision
  * @param p0 start
  * @param p1 control point
@@ -79,7 +79,7 @@ export function cubicDeCasteljau(
   p0: VectLike,
   p1: VectLike,
   p2: VectLike,
-  p3: VectLike
+  p3: VectLike,
 ) {
   const q0 = v.lerp(t, p0, p1);
   const q1 = v.lerp(t, p1, p2);
@@ -91,7 +91,7 @@ export function cubicDeCasteljau(
 
 /**
  * Inverse of De Casteljau subdivision
- * 
+ *
  * @param t  parameter where curves were subdivided
  * @param p0 first curve's start
  * @param p1 first curve's first control point
@@ -103,7 +103,7 @@ export function invCubicDeCasteljau(
   p0: VectLike,
   p1: VectLike,
   q2: VectLike,
-  q3: VectLike
+  q3: VectLike,
 ) {
   const r1 = v.div(v.sub(p1, v.mul(p0, 1 - t)), t);
   const r2 = v.div(v.sub(q2, v.mul(q3, t)), 1 - t);
@@ -112,7 +112,7 @@ export function invCubicDeCasteljau(
 
 /**
  * Approximate where two curves were subdivided
- * 
+ *
  * @param p2 first curve's second control point
  * @param q0 second curve's start
  * @param q1 second curve's first control point
@@ -120,7 +120,7 @@ export function invCubicDeCasteljau(
 export function approxBezierSubdivisionParameter(
   p2: VectLike,
   q0: VectLike,
-  q1: VectLike
+  q1: VectLike,
 ) {
   let tX = 0.5;
   let tY = 0.5;
@@ -150,7 +150,7 @@ export function approxBezierSubdivisionParameter(
 
 /**
  * Subdivide a bezier into two
- * 
+ *
  * @param t  Parameter where to divide the curve
  * @param p0 curve start
  * @param p1 control point
@@ -162,19 +162,19 @@ export function subdivideBezier(
   p0: VectLike,
   p1: VectLike,
   p2: VectLike,
-  p3: VectLike
+  p3: VectLike,
 ) {
   const mid = cubicBezier(t, p0, p1, p2, p3);
   const [r0, r1, q0, q2] = cubicDeCasteljau(t, p0, p1, p2, p3);
   return [
     [p0, r0, r1, mid],
-    [mid, q0, q2, p3]
+    [mid, q0, q2, p3],
   ];
 }
 
 /**
  * Simplify two adjoining curves into one
- * 
+ *
  * @param p0 curve 1 start
  * @param p1 curve 1 control point
  * @param p2 curve 1 control point
@@ -190,7 +190,7 @@ export function joinBeziers(
   p3q0: VectLike,
   q1: VectLike,
   q2: VectLike,
-  q3: VectLike
+  q3: VectLike,
 ) {
   const t = approxBezierSubdivisionParameter(p2, p3q0, q1);
   const [r1, r2] = invCubicDeCasteljau(t, p0, p1, q2, q3);

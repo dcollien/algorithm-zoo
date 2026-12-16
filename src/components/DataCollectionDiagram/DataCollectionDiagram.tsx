@@ -5,7 +5,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faExchangeAlt,
   faLongArrowAltRight,
-  faBalanceScaleLeft
+  faBalanceScaleLeft,
 } from "@fortawesome/free-solid-svg-icons";
 
 interface IDataItem {
@@ -32,8 +32,8 @@ const itemCss = css({
   color: "black",
   "& span": {
     fontWeight: "normal",
-    fontFamily: "monospace"
-  }
+    fontFamily: "monospace",
+  },
 });
 
 const emptyCss = css({
@@ -42,7 +42,7 @@ const emptyCss = css({
   padding: "8px",
   color: "#888",
   fontWeight: "bold",
-  margin: "4px"
+  margin: "4px",
 });
 
 const DataItem: React.FC<IDataItem> = ({ value, rank }) => (
@@ -51,7 +51,7 @@ const DataItem: React.FC<IDataItem> = ({ value, rank }) => (
     {rank !== undefined && (
       <>
         {" "}
-        <span>{Math.round(rank * 100)/100}</span>
+        <span>{Math.round(rank * 100) / 100}</span>
       </>
     )}
   </div>
@@ -61,7 +61,7 @@ const dataDiagramCss = css({
   display: "flex",
   textAlign: "center",
   justifyContent: "center",
-  padding: "4px"
+  padding: "4px",
 });
 
 const containerCss = css({
@@ -72,7 +72,7 @@ const containerCss = css({
   textAlign: "center",
   justifyContent: "space-between",
   alignItems: "center",
-  padding: "4px"
+  padding: "4px",
 });
 
 const DataCollectionContainer: React.FC<{
@@ -101,7 +101,7 @@ const DataCollectionContainer: React.FC<{
 export const DataCollectionDiagram: React.FC<IDataCollectionDiagramProps> = ({
   members,
   dataType,
-  previewSize = 3
+  previewSize = 3,
 }) => {
   const items =
     dataType === DataType.PriorityQueue
@@ -117,7 +117,7 @@ export const DataCollectionDiagram: React.FC<IDataCollectionDiagramProps> = ({
   } else if (items.length <= previewSize * 2) {
     return (
       <DataCollectionContainer dataType={dataType}>
-        {items.map(item => (
+        {items.map((item) => (
           <DataItem key={item.value} {...item} />
         ))}
       </DataCollectionContainer>
@@ -128,11 +128,11 @@ export const DataCollectionDiagram: React.FC<IDataCollectionDiagramProps> = ({
 
     return (
       <DataCollectionContainer dataType={dataType}>
-        {firstPreview.map(item => (
+        {firstPreview.map((item) => (
           <DataItem key={item.value} {...item} />
         ))}
         <div>...</div>
-        {lastPreview.map(item => (
+        {lastPreview.map((item) => (
           <DataItem key={item.value} {...item} />
         ))}
       </DataCollectionContainer>

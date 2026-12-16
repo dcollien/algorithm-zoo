@@ -1,17 +1,10 @@
-import type {
-  HTMLAttributes} from "react";
-import React, {
-  useRef,
-  useEffect,
-  useMemo,
-  useImperativeHandle
-} from "react";
+import type { HTMLAttributes } from "react";
+import React, { useRef, useEffect, useMemo, useImperativeHandle } from "react";
 
 type UpdateHandler = (dt: number) => void;
 type ContextRenderer = (ctx: CanvasRenderingContext2D) => void;
 
-export interface IAnimatedCanvasProps
-  extends HTMLAttributes<HTMLCanvasElement> {
+export interface IAnimatedCanvasProps extends HTMLAttributes<HTMLCanvasElement> {
   width: number;
   height: number;
   onFrame: UpdateHandler;
@@ -63,21 +56,14 @@ class Runtime {
   }
 }
 
-const _AnimatedCanvas = React.forwardRef<HTMLCanvasElement, IAnimatedCanvasProps>(({
-  width,
-  height,
-  onFrame,
-  render,
-  isAnimating = true,
-  ...props
-}, ref) => {
+const _AnimatedCanvas = React.forwardRef<
+  HTMLCanvasElement,
+  IAnimatedCanvasProps
+>(({ width, height, onFrame, render, isAnimating = true, ...props }, ref) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   useImperativeHandle(ref, () => canvasRef.current as HTMLCanvasElement);
 
-  const runtime = useMemo(
-    () => new Runtime(),
-    []
-  );
+  const runtime = useMemo(() => new Runtime(), []);
 
   useEffect(() => {
     const ctx = canvasRef.current?.getContext("2d");

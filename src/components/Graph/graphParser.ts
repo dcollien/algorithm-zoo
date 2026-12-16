@@ -11,7 +11,7 @@ export const parseGraph = (graphDefinition: string) => {
       const match = trimmed.match(/^[A-Za-z ]+/);
       if (match === null) {
         throw new Error(
-          `Parse error on line ${i + 1}. Unable to read node label.`
+          `Parse error on line ${i + 1}. Unable to read node label.`,
         );
       }
 
@@ -19,7 +19,7 @@ export const parseGraph = (graphDefinition: string) => {
       const info = trimmed.slice(label.length);
       if (info.startsWith("<--") || info.startsWith("--")) {
         const arrow = info.match(
-          /^(?<biDirectional><)?(--)?\s*(?<weight>\d+)?\s*(--)?>\s*(?<destination>[A-Za-z]+)$/
+          /^(?<biDirectional><)?(--)?\s*(?<weight>\d+)?\s*(--)?>\s*(?<destination>[A-Za-z]+)$/,
         );
         if (arrow === null) {
           throw new Error(`Parse error on line ${i + 1}. Unable to read arrow`);
@@ -34,7 +34,7 @@ export const parseGraph = (graphDefinition: string) => {
         const weightVal = hasWeight ? Number.parseInt(weight) : 1;
         if (!destination) {
           throw new Error(
-            `Parse error on line ${i + 1}. Unable to read edge destination`
+            `Parse error on line ${i + 1}. Unable to read edge destination`,
           );
         }
 
@@ -49,7 +49,7 @@ export const parseGraph = (graphDefinition: string) => {
 
         if (coord === null) {
           throw new Error(
-            `Parse error on line ${i + 1}. Unable to read coordinates`
+            `Parse error on line ${i + 1}. Unable to read coordinates`,
           );
         }
         const { x, y } = coord.groups as { x: string; y: string };
@@ -57,7 +57,7 @@ export const parseGraph = (graphDefinition: string) => {
           label,
           x: Number.parseInt(x),
           y: Number.parseInt(y),
-          edges: []
+          edges: [],
         };
 
         nodes.push(node);
@@ -74,7 +74,7 @@ export const parseGraph = (graphDefinition: string) => {
       node.edges?.push({
         destination: destinationNode,
         weight: weight,
-        label: isLabelled ? weight.toString() : undefined
+        label: isLabelled ? weight.toString() : undefined,
       });
     }
   });

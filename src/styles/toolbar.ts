@@ -18,7 +18,7 @@ export const toolbarCss = css`
   }
   & hr {
     box-sizing: border-box;
-    border: 1px solid rgba(33,33,33,0.25);
+    border: 1px solid rgba(33, 33, 33, 0.25);
     border-width: 0 1px 0 0;
     padding: 0;
     width: 0;

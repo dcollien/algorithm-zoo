@@ -21,19 +21,19 @@ const buttonCss = css`
 
 export const SimpleSelector: React.FC<ISimpleDropdownProps> = ({
   examples,
-  onSelect
+  onSelect,
 }) => {
   const [selected, setSelected] = useState<string>(examples[0]);
   const handleChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
     setSelected(event.target.value);
-  }
+  };
   const clickHandler = () => onSelect(selected);
   return (
     <div className={containerCss}>
       <div className={selectionCss}>
         <div>
           <select aria-label="Examples" onChange={handleChange}>
-            {examples.map(example => (
+            {examples.map((example) => (
               <option key={example} value={example}>
                 {example}
               </option>

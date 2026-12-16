@@ -45,24 +45,36 @@ export interface IGraphSearchProps {
 const drawEdges = (
   ctx: CanvasRenderingContext2D,
   node: DrawnGraphNode,
-  edgeStyles?: Map<Edge, EdgeStyle>
+  edgeStyles?: Map<Edge, EdgeStyle>,
 ) => {
   const defaultRadius = 16;
   ctx.save();
 
   const labels: DrawnEdge[] = [];
 
-  node.edges?.map(edge => {
+  node.edges?.map((edge) => {
     const edgeStyle = edgeStyles?.get(edge);
     ctx.strokeStyle = edgeStyle?.stroke
       ? edgeStyle.stroke
       : edge.stroke || "black";
     ctx.lineWidth = edge.width || 2;
 
-    const isBidirectional = edge.destination.edges?.some(edge => edge.destination === node);
+    const isBidirectional = edge.destination.edges?.some(
+      (edge) => edge.destination === node,
+    );
     const shift = isBidirectional ? 4 : 0;
 
-    drawArrow(ctx, 4, node.x, node.y, edge.destination.x, edge.destination.y, node.radius || defaultRadius, edge.destination.radius || defaultRadius + 1, shift);
+    drawArrow(
+      ctx,
+      4,
+      node.x,
+      node.y,
+      edge.destination.x,
+      edge.destination.y,
+      node.radius || defaultRadius,
+      edge.destination.radius || defaultRadius + 1,
+      shift,
+    );
 
     if (edge.label) {
       labels.push(edge);
@@ -73,8 +85,12 @@ const drawEdges = (
   return labels;
 };
 
-const drawLabels = (ctx: CanvasRenderingContext2D, node: DrawnGraphNode, edgeLabels: DrawnEdge[]) => {
-  edgeLabels.forEach(edge => {
+const drawLabels = (
+  ctx: CanvasRenderingContext2D,
+  node: DrawnGraphNode,
+  edgeLabels: DrawnEdge[],
+) => {
+  edgeLabels.forEach((edge) => {
     if (edge.label) {
       const midX = (node.x + edge.destination.x) / 2;
       const midY = (node.y + edge.destination.y) / 2;
@@ -102,7 +118,7 @@ const drawLabels = (ctx: CanvasRenderingContext2D, node: DrawnGraphNode, edgeLab
 const drawNode = (
   ctx: CanvasRenderingContext2D,
   node: DrawnGraphNode,
-  nodeStyle?: NodeStyle
+  nodeStyle?: NodeStyle,
 ) => {
   const defaultRadius = 16;
   ctx.save();
@@ -118,7 +134,7 @@ const drawNode = (
     0,
     node.radius !== undefined ? node.radius : defaultRadius,
     0,
-    2 * Math.PI
+    2 * Math.PI,
   );
   ctx.closePath();
   ctx.fill();
@@ -148,18 +164,23 @@ export const Graph: React.FC<IGraphSearchProps> = ({
   edgeStyles,
   onUpdate,
   isAnimating,
-  className
+  className,
 }) => {
   const render = (ctx: CanvasRenderingContext2D) => {
     ctx.clearRect(0, 0, width, height);
 
-    graph.map(node => {
-      return [node, drawEdges(ctx, node, edgeStyles)] as [DrawnGraphNode, DrawnEdge[]];
-    }).forEach(([node, edgeLabels]) => {
-      drawLabels(ctx, node, edgeLabels);
-    });
+    graph
+      .map((node) => {
+        return [node, drawEdges(ctx, node, edgeStyles)] as [
+          DrawnGraphNode,
+          DrawnEdge[],
+        ];
+      })
+      .forEach(([node, edgeLabels]) => {
+        drawLabels(ctx, node, edgeLabels);
+      });
 
-    graph.forEach(node => {
+    graph.forEach((node) => {
       drawNode(ctx, node, nodeStyles?.get(node));
     });
   };

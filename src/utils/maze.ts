@@ -4,7 +4,6 @@ export type MazeBuilder = (width: number, height: number) => Array<number>[];
 export const START = -1;
 export const GOAL = -2;
 
-
 export const empty: MazeBuilder = (width, height) => {
   const maze = Array(width * height).fill(255);
 
@@ -35,7 +34,7 @@ const concentric = (
   width: number,
   height: number,
   isTree: boolean,
-  isWeighted: boolean
+  isWeighted: boolean,
 ) => {
   const maze = Array(width * height).fill(0);
 
@@ -130,14 +129,14 @@ enum Direction {
   N = "N",
   S = "S",
   E = "E",
-  W = "W"
+  W = "W",
 }
 
 const windingPath = (
   width: number,
   height: number,
   isTree: boolean,
-  isWeighted: boolean
+  isWeighted: boolean,
 ) => {
   const maze = Array(width * height).fill(0);
 
@@ -175,7 +174,7 @@ const windingPath = (
       set(x + 2, y, shade);
       set(x + 1, y, shade);
       x += 2;
-    }
+    },
   };
 
   let possibleDirections: Direction[];
@@ -244,7 +243,7 @@ export const windingTree: MazeBuilder = (width: number, height: number) => {
 
 export const windingWeightedTree: MazeBuilder = (
   width: number,
-  height: number
+  height: number,
 ) => {
   return windingPath(width, height, true, true);
 };
@@ -255,7 +254,7 @@ export const windingGraph: MazeBuilder = (width: number, height: number) => {
 
 export const windingWeightedGraph: MazeBuilder = (
   width: number,
-  height: number
+  height: number,
 ) => {
   return windingPath(width, height, false, true);
 };

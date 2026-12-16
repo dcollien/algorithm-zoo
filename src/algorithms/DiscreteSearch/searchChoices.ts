@@ -1,4 +1,8 @@
-import { DepthFirstSearch, DepthFirstSearchReversed, DepthFirstSearchRandom } from "./DepthFirstSearch";
+import {
+  DepthFirstSearch,
+  DepthFirstSearchReversed,
+  DepthFirstSearchRandom,
+} from "./DepthFirstSearch";
 import { BreadthFirstSearch } from "./BreadthFirstSearch";
 import { UniformCostSearch } from "./UniformCostSearch";
 import { BestFirstSearch } from "./BestFirstSearch";

@@ -15,7 +15,7 @@ export enum SearchStrategy {
   BFS = "bfs",
   UNIFORM_COST = "uniform-cost",
   BEST_FIRST = "best-first",
-  A_STAR = "a-star"
+  A_STAR = "a-star",
 }
 
 interface IExampleGraph {
@@ -47,7 +47,7 @@ const SEARCHES = {
   [SearchStrategy.BFS]: "Breadth-First",
   [SearchStrategy.UNIFORM_COST]: "Uniform Cost",
   [SearchStrategy.BEST_FIRST]: "Best-First",
-  [SearchStrategy.A_STAR]: "A*"
+  [SearchStrategy.A_STAR]: "A*",
 };
 
 const DFS_DESCRIPTION = (
@@ -60,7 +60,7 @@ const DFS_DESCRIPTION = (
 const DESCRIPTIONS = {
   [SearchStrategy.DFS_RANDOM]: (
     pathDesc: React.ReactNode,
-    graphDesc: React.ReactNode
+    graphDesc: React.ReactNode,
   ) => (
     <>
       Finding any path {pathDesc} using Depth-First Search.
@@ -75,7 +75,7 @@ const DESCRIPTIONS = {
   ),
   [SearchStrategy.DFS_LEFT]: (
     pathDesc: React.ReactNode,
-    graphDesc: React.ReactNode
+    graphDesc: React.ReactNode,
   ) => (
     <>
       Finding any path {pathDesc} using Depth-First Search.
@@ -90,7 +90,7 @@ const DESCRIPTIONS = {
   ),
   [SearchStrategy.DFS_RIGHT]: (
     pathDesc: React.ReactNode,
-    graphDesc: React.ReactNode
+    graphDesc: React.ReactNode,
   ) => (
     <>
       Finding any path {pathDesc} using Depth-First Search.
@@ -105,7 +105,7 @@ const DESCRIPTIONS = {
   ),
   [SearchStrategy.BFS]: (
     pathDesc: React.ReactNode,
-    graphDesc: React.ReactNode
+    graphDesc: React.ReactNode,
   ) => (
     <>
       Finding the path {pathDesc} with the fewest edges, using Breadth-First
@@ -120,7 +120,7 @@ const DESCRIPTIONS = {
   ),
   [SearchStrategy.UNIFORM_COST]: (
     pathDesc: React.ReactNode,
-    graphDesc: React.ReactNode
+    graphDesc: React.ReactNode,
   ) => (
     <>
       Finding the lowest-cost path {pathDesc} using using Uniform Cost Search.
@@ -135,7 +135,7 @@ const DESCRIPTIONS = {
   ),
   [SearchStrategy.BEST_FIRST]: (
     pathDesc: React.ReactNode,
-    graphDesc: React.ReactNode
+    graphDesc: React.ReactNode,
   ) => (
     <>
       Finding any path {pathDesc} using Best-First Search (Greedy Search).
@@ -150,7 +150,7 @@ const DESCRIPTIONS = {
   ),
   [SearchStrategy.A_STAR]: (
     pathDesc: React.ReactNode,
-    graphDesc: React.ReactNode
+    graphDesc: React.ReactNode,
   ) => (
     <>
       Finding the lowest-cost path {pathDesc} using using A* Search. Search.
@@ -162,7 +162,7 @@ const DESCRIPTIONS = {
       {graphDesc}
       <hr />
     </>
-  )
+  ),
 };
 
 const selectionCss = css`
@@ -171,17 +171,17 @@ const selectionCss = css`
 
 export const SearchDemo: React.FC<ISearchDemoProps> = ({
   searchStrategy,
-  examples
+  examples,
 }) => {
   const firstExample = Object.keys(examples)[0];
   const [exampleGraph, setExampleGraph] = useState<IExampleGraph>(
-    examples[firstExample]
+    examples[firstExample],
   );
   const [start, setStart] = useState<DrawnGraphNode>(
-    examples[firstExample].start
+    examples[firstExample].start,
   );
   const [goal, setGoal] = useState<DrawnGraphNode>(
-    [...examples[firstExample].goals][0]
+    [...examples[firstExample].goals][0],
   );
 
   const handleExampleChange = (example: string) => {
@@ -193,13 +193,13 @@ export const SearchDemo: React.FC<ISearchDemoProps> = ({
 
   const handleStartChange = (event: ChangeEvent<HTMLSelectElement>) => {
     const label = event.target.value;
-    const node = exampleGraph.graph.filter(node => node.label === label)[0];
+    const node = exampleGraph.graph.filter((node) => node.label === label)[0];
     setStart(node);
   };
 
   const handleGoalChange = (event: ChangeEvent<HTMLSelectElement>) => {
     const label = event.target.value;
-    const node = exampleGraph.graph.filter(node => node.label === label)[0];
+    const node = exampleGraph.graph.filter((node) => node.label === label)[0];
     setGoal(node);
   };
 
@@ -215,7 +215,7 @@ export const SearchDemo: React.FC<ISearchDemoProps> = ({
           value={start.label}
           onChange={handleStartChange}
         >
-          {exampleGraph.graph.map(node => (
+          {exampleGraph.graph.map((node) => (
             <option key={node.label} value={node.label}>
               {node.label}
             </option>
@@ -229,7 +229,7 @@ export const SearchDemo: React.FC<ISearchDemoProps> = ({
           value={goal.label}
           onChange={handleGoalChange}
         >
-          {exampleGraph.graph.map(node => (
+          {exampleGraph.graph.map((node) => (
             <option key={node.label} value={node.label}>
               {node.label}
             </option>
@@ -253,7 +253,7 @@ export const SearchDemo: React.FC<ISearchDemoProps> = ({
       ) : null}
     </>
   );
-  const heuristicFunc = heuristic ? heuristic.func(goal): undefined;
+  const heuristicFunc = heuristic ? heuristic.func(goal) : undefined;
 
   return (
     <div>

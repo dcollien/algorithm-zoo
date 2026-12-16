@@ -4,167 +4,167 @@ const a: DrawnGraphNode = {
   label: "A",
   x: 150,
   y: 50,
-  edges: []
+  edges: [],
 };
 
 const b: DrawnGraphNode = {
   label: "B",
   x: a.x,
   y: a.y + 100,
-  edges: []
+  edges: [],
 };
 
 const c: DrawnGraphNode = {
   label: "C",
   x: b.x,
   y: b.x + 100,
-  edges: []
+  edges: [],
 };
 
 const d: DrawnGraphNode = {
   label: "D",
   x: b.x + 200,
   y: b.y - 15,
-  edges: []
+  edges: [],
 };
 
 const e: DrawnGraphNode = {
   label: "E",
   x: 50,
   y: c.y + 100,
-  edges: []
+  edges: [],
 };
 
 const f: DrawnGraphNode = {
   label: "F",
   x: c.x,
   y: c.y + 125,
-  edges: []
+  edges: [],
 };
 
 const g: DrawnGraphNode = {
   label: "G",
   x: d.x,
   y: d.y + 100,
-  edges: []
+  edges: [],
 };
 
 const h: DrawnGraphNode = {
   label: "H",
   x: g.x - 100,
   y: g.y + 100,
-  edges: []
+  edges: [],
 };
 
 const i: DrawnGraphNode = {
   label: "I",
   x: g.x + 100,
   y: g.y + 10,
-  edges: []
+  edges: [],
 };
 
 const j: DrawnGraphNode = {
   label: "J",
   x: g.x,
   y: h.y + 35,
-  edges: []
+  edges: [],
 };
 
 const k: DrawnGraphNode = {
   label: "K",
   x: i.x,
   y: j.y + 35,
-  edges: []
+  edges: [],
 };
 
 a.edges = [
   {
-    destination: b
-  }
+    destination: b,
+  },
 ];
 b.edges = [
   {
-    destination: c
+    destination: c,
   },
   {
-    destination: d
+    destination: d,
   },
   {
-    destination: a
-  }
+    destination: a,
+  },
 ];
 c.edges = [
   {
-    destination: e
+    destination: e,
   },
   {
-    destination: f
+    destination: f,
   },
   {
-    destination: b
-  }
+    destination: b,
+  },
 ];
 d.edges = [
   {
-    destination: g
+    destination: g,
   },
   {
-    destination: b
-  }
+    destination: b,
+  },
 ];
 e.edges = [
   {
-    destination: c
-  }
+    destination: c,
+  },
 ];
 f.edges = [
   {
-    destination: c
-  }
+    destination: c,
+  },
 ];
 g.edges = [
   {
-    destination: h
+    destination: h,
   },
   {
-    destination: i
+    destination: i,
   },
   {
-    destination: d
-  }
+    destination: d,
+  },
 ];
 h.edges = [
   {
-    destination: j
+    destination: j,
   },
   {
-    destination: g
-  }
+    destination: g,
+  },
 ];
 j.edges = [
   {
-    destination: k
+    destination: k,
   },
   {
-    destination: h
-  }
+    destination: h,
+  },
 ];
 i.edges = [
   {
-    destination: k
+    destination: k,
   },
   {
-    destination: g
-  }
+    destination: g,
+  },
 ];
 k.edges = [
   {
-    destination: i
+    destination: i,
   },
   {
-    destination: j
-  }
-]
+    destination: j,
+  },
+];
 
 const graph: DrawnGraphNode[] = [a, b, c, d, e, f, g, h, i, j, k];
 
@@ -175,5 +175,5 @@ export const droneGraph = {
   graph,
   goals,
   width: 480,
-  height: 540
+  height: 540,
 };

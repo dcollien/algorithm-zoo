@@ -7,7 +7,7 @@ import exampleFloorplan from "./exampleFloorplan.png";
 const initialAgent = {
   position: { x: 128, y: 128 },
   angle: 0,
-  radius: 16
+  radius: 16,
 };
 
 const EXAMPLES: IMotionPlanningExamples = {
@@ -36,7 +36,7 @@ const EXAMPLES: IMotionPlanningExamples = {
     floorplanUrl: exampleFloorplan,
     initialAgent,
     turnRadius: 40,
-    algorithm: "RRT"
+    algorithm: "RRT",
   },
   "Vacuum Cleaner - Goal bias 10%": {
     isSteering: true,
@@ -45,7 +45,7 @@ const EXAMPLES: IMotionPlanningExamples = {
     turnRadius: 40,
     goalBias: 0.1,
     algorithm: "RRT",
-  }
+  },
 };
 
 const RRTDemo: React.FC<{ demo: string }> = () => (

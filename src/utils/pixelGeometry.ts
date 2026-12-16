@@ -7,7 +7,7 @@ export function plotLine(
   x1: number,
   y1: number,
   x2: number,
-  y2: number
+  y2: number,
 ): Point[] {
   const plot = [];
 
@@ -58,20 +58,24 @@ export function plotRect(x1: number, y1: number, x2: number, y2: number) {
   return plot;
 }
 
-export const plotCircleGen = function*(x1: number, y1: number, radius: number) {
+export const plotCircleGen = function* (
+  x1: number,
+  y1: number,
+  radius: number,
+) {
   let x = radius;
   let y = 0;
   let radiusError = 1 - x;
 
   while (x >= y) {
-    yield({ x: x + x1, y: y + y1 });
-    yield({ x: y + x1, y: x + y1 });
-    yield({ x: -x + x1, y: y + y1 });
-    yield({ x: -y + x1, y: x + y1 });
-    yield({ x: -x + x1, y: -y + y1 });
-    yield({ x: -y + x1, y: -x + y1 });
-    yield({ x: x + x1, y: -y + y1 });
-    yield({ x: y + x1, y: -x + y1 });
+    yield { x: x + x1, y: y + y1 };
+    yield { x: y + x1, y: x + y1 };
+    yield { x: -x + x1, y: y + y1 };
+    yield { x: -y + x1, y: x + y1 };
+    yield { x: -x + x1, y: -y + y1 };
+    yield { x: -y + x1, y: -x + y1 };
+    yield { x: x + x1, y: -y + y1 };
+    yield { x: y + x1, y: -x + y1 };
     y++;
 
     if (radiusError < 0) {
@@ -81,7 +85,7 @@ export const plotCircleGen = function*(x1: number, y1: number, radius: number) {
       radiusError += 2 * (y - x + 1);
     }
   }
-}
+};
 
 export function plotCircle(x1: number, y1: number, radius: number) {
   let x = radius;

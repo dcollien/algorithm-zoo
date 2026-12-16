@@ -1,6 +1,6 @@
 export type ExtendFunc<Q> = (
   from: Q,
-  to: Q
+  to: Q,
 ) => {
   newNode?: Q;
   isGoal: boolean;
@@ -47,7 +47,7 @@ export enum Status {
   // RRT* States
   FindNeighbourhood = "findNeighbourhood",
   FindLowestCostNeighbour = "findLowestCostNeighbour",
-  Rewire = "rewire"
+  Rewire = "rewire",
 }
 
 export interface Edge<Q> {
@@ -94,7 +94,7 @@ export class RRT<Q> {
       status: Status.Start,
       nodes,
       edges,
-      i
+      i,
     };
 
     while (i <= this.options.maxIterations) {
@@ -103,7 +103,7 @@ export class RRT<Q> {
         nodes,
         edges,
         isPassed: true,
-        i
+        i,
       };
 
       const randomNode = this.options.random();
@@ -113,7 +113,7 @@ export class RRT<Q> {
         nodes,
         edges,
         randomNode,
-        i
+        i,
       };
 
       const nearestNode = this.getNearestNode(nodes, randomNode);
@@ -124,12 +124,12 @@ export class RRT<Q> {
         edges,
         randomNode,
         nearestNode,
-        i
+        i,
       };
 
       const { isGoal, newNode, samples } = this.options.extend(
         nearestNode,
-        randomNode
+        randomNode,
       );
 
       yield {
@@ -139,7 +139,7 @@ export class RRT<Q> {
         randomNode,
         nearestNode,
         newNode,
-        i
+        i,
       };
 
       if (newNode) {
@@ -151,7 +151,7 @@ export class RRT<Q> {
           nearestNode,
           newNode,
           isPassed: true,
-          i
+          i,
         };
 
         // Add newNode to tree
@@ -162,7 +162,7 @@ export class RRT<Q> {
         const newNodeEdges = nodeEdges || [];
         newNodeEdges.push({
           destination: newNode,
-          samples
+          samples,
         });
         edges.set(nearestNode, newNodeEdges);
 
@@ -173,7 +173,7 @@ export class RRT<Q> {
           randomNode,
           nearestNode,
           newNode,
-          i
+          i,
         };
         if (isGoal) {
           yield {
@@ -182,7 +182,7 @@ export class RRT<Q> {
             edges,
             newNode,
             isPassed: true,
-            i
+            i,
           };
           break;
         } else {
@@ -192,7 +192,7 @@ export class RRT<Q> {
             edges,
             newNode,
             isPassed: false,
-            i
+            i,
           };
         }
       } else {
@@ -203,7 +203,7 @@ export class RRT<Q> {
           randomNode,
           nearestNode,
           isPassed: false,
-          i
+          i,
         };
       }
 
@@ -212,7 +212,7 @@ export class RRT<Q> {
         status: Status.Increment,
         nodes,
         edges,
-        i
+        i,
       };
     }
 
@@ -224,7 +224,7 @@ export class RRT<Q> {
         nodes,
         edges,
         isPassed: false,
-        i
+        i,
       };
       status = Status.Fail;
     }
@@ -233,14 +233,14 @@ export class RRT<Q> {
       nodes,
       edges,
       status,
-      i
+      i,
     };
   }
 
   getNearestNode(nodes: Q[], config: Q) {
     const distances = nodes.map((treeNode: Q): [number, Q] => [
       this.options.distance(treeNode, config),
-      treeNode
+      treeNode,
     ]);
 
     let nearest = distances[0];
@@ -266,12 +266,10 @@ export class RRTStar<Q> extends RRT<Q> {
   getNearestNeighbours(nodes: Q[], config: Q) {
     const distances = nodes.map((treeNode: Q): [number, Q] => [
       this.options.distance(treeNode, config),
-      treeNode
+      treeNode,
     ]);
 
-    const nearestDistances = distances.filter(
-      ([dist]) => dist < this.radius
-    );
+    const nearestDistances = distances.filter(([dist]) => dist < this.radius);
 
     return nearestDistances;
   }
@@ -282,7 +280,7 @@ export class RRTStar<Q> extends RRT<Q> {
     neighbourhood: [number, Q][],
     edges: Map<Q, Edge<Q>[]>,
     costs: Map<Q, number>,
-    parents: Map<Q, Q>
+    parents: Map<Q, Q>,
   ) {
     const newEdges = edges.get(newNode) || [];
 
@@ -314,7 +312,7 @@ export class RRTStar<Q> extends RRT<Q> {
           // Join to the new node instead
           newEdges.push({
             destination: node,
-            samples: this.sample && this.sample(newNode, node)
+            samples: this.sample && this.sample(newNode, node),
           });
 
           // Update cost of this node
@@ -341,7 +339,7 @@ export class RRTStar<Q> extends RRT<Q> {
       status: Status.Start,
       nodes,
       edges,
-      i
+      i,
     };
 
     while (i <= this.options.maxIterations) {
@@ -350,7 +348,7 @@ export class RRTStar<Q> extends RRT<Q> {
         nodes,
         edges,
         isPassed: true,
-        i
+        i,
       };
 
       const randomNode = this.options.random();
@@ -360,7 +358,7 @@ export class RRTStar<Q> extends RRT<Q> {
         nodes,
         edges,
         randomNode,
-        i
+        i,
       };
 
       const nearestNode = this.getNearestNode(nodes, randomNode);
@@ -371,12 +369,12 @@ export class RRTStar<Q> extends RRT<Q> {
         edges,
         randomNode,
         nearestNode,
-        i
+        i,
       };
 
       const { isGoal, newNode, samples } = this.options.extend(
         nearestNode,
-        randomNode
+        randomNode,
       );
 
       yield {
@@ -386,7 +384,7 @@ export class RRTStar<Q> extends RRT<Q> {
         randomNode,
         nearestNode,
         newNode,
-        i
+        i,
       };
 
       if (newNode) {
@@ -398,7 +396,7 @@ export class RRTStar<Q> extends RRT<Q> {
           nearestNode,
           newNode,
           isPassed: true,
-          i
+          i,
         };
 
         // Find neighbourhood
@@ -412,17 +410,13 @@ export class RRTStar<Q> extends RRT<Q> {
           newNode,
           neighbourhood,
           neighbourhoodRadius: this.radius,
-          i
+          i,
         };
 
         // find Lowest cost neighbour
-        const neighbourhoodCosts: [
-          number,
-          Q
-        ][] = neighbourhood.map(([dist, node]) => [
-          costs.get(node)! + dist,
-          node
-        ]);
+        const neighbourhoodCosts: [number, Q][] = neighbourhood.map(
+          ([dist, node]) => [costs.get(node)! + dist, node],
+        );
 
         const lowestCostNeighbour = neighbourhoodCosts.reduce(
           (lowest, [cost, node]) => {
@@ -434,8 +428,8 @@ export class RRTStar<Q> extends RRT<Q> {
           [
             costs.get(nearestNode)! +
               this.options.distance(nearestNode, newNode),
-            nearestNode
-          ]
+            nearestNode,
+          ],
         );
 
         const [cost, lowestCostNode] = lowestCostNeighbour;
@@ -448,7 +442,7 @@ export class RRTStar<Q> extends RRT<Q> {
           neighbourhood,
           neighbourhoodRadius: this.radius,
           lowestCostNode,
-          i
+          i,
         };
 
         // Add newNode to tree
@@ -459,7 +453,7 @@ export class RRTStar<Q> extends RRT<Q> {
         const newNodeEdges = nodeEdges || [];
         newNodeEdges.push({
           destination: newNode,
-          samples
+          samples,
         });
         edges.set(lowestCostNode, newNodeEdges);
 
@@ -474,7 +468,7 @@ export class RRTStar<Q> extends RRT<Q> {
           neighbourhood,
           neighbourhoodRadius: this.radius,
           lowestCostNode,
-          i
+          i,
         };
 
         // Rewire
@@ -484,7 +478,7 @@ export class RRTStar<Q> extends RRT<Q> {
           neighbourhood,
           edges,
           costs,
-          parents
+          parents,
         );
 
         yield {
@@ -495,7 +489,7 @@ export class RRTStar<Q> extends RRT<Q> {
           neighbourhood,
           neighbourhoodRadius: this.radius,
           lowestCostNode,
-          i
+          i,
         };
 
         if (isGoal) {
@@ -505,7 +499,7 @@ export class RRTStar<Q> extends RRT<Q> {
             edges,
             newNode,
             isPassed: true,
-            i
+            i,
           };
           break;
         } else {
@@ -515,7 +509,7 @@ export class RRTStar<Q> extends RRT<Q> {
             edges,
             newNode,
             isPassed: false,
-            i
+            i,
           };
         }
       } else {
@@ -526,7 +520,7 @@ export class RRTStar<Q> extends RRT<Q> {
           randomNode,
           nearestNode,
           isPassed: false,
-          i
+          i,
         };
       }
 
@@ -535,7 +529,7 @@ export class RRTStar<Q> extends RRT<Q> {
         status: Status.Increment,
         nodes,
         edges,
-        i
+        i,
       };
     }
 
@@ -547,7 +541,7 @@ export class RRTStar<Q> extends RRT<Q> {
         nodes,
         edges,
         isPassed: false,
-        i
+        i,
       };
       status = Status.Fail;
     }
@@ -556,7 +550,7 @@ export class RRTStar<Q> extends RRT<Q> {
       nodes,
       edges,
       status,
-      i
+      i,
     };
   }
 }

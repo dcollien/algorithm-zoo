@@ -1,4 +1,4 @@
-import type { ISearch} from "./search";
+import type { ISearch } from "./search";
 import { search, Status } from "./search";
 import { PriorityNodeSet } from "./nodeSets";
 import type { GraphNode } from "../../dataStructures/Graph";
@@ -39,18 +39,18 @@ const flowchart = {
     Status.Expand,
     Status.Neighbours,
     Status.NoPath,
-    Status.Goal
+    Status.Goal,
   ]),
   decisions: {
     [Status.IsGoal]: {
-      "Yes": 3,
-      "No": 4
+      Yes: 3,
+      No: 4,
     },
     [Status.IsEmpty]: {
-      "Yes": 5,
-      "No": 6
-    }
-  }
+      Yes: 5,
+      No: 6,
+    },
+  },
 };
 
 export const AStarSearch: ISearch = {
@@ -62,7 +62,8 @@ export const AStarSearch: ISearch = {
       throw new Error("Best First Search requires a heuristic");
     }
 
-    const calculateRank = (node: GraphNode, pathCost: number) => pathCost + heuristic(node);
+    const calculateRank = (node: GraphNode, pathCost: number) =>
+      pathCost + heuristic(node);
     yield* search(start, prioritySet, isGoal, undefined, calculateRank);
-  }
+  },
 };

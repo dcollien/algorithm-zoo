@@ -7,7 +7,7 @@ enum DubinsPathType {
   RSL = 2,
   RSR = 3,
   RLR = 4,
-  LRL = 5
+  LRL = 5,
 }
 
 const NUM_TYPES = 6;
@@ -15,40 +15,40 @@ const NUM_TYPES = 6;
 enum SegmentType {
   L_SEG = 0,
   S_SEG = 1,
-  R_SEG = 2
+  R_SEG = 2,
 }
 
 const DIRECTIONS = {
   [DubinsPathType.LSL]: [
     SegmentType.L_SEG,
     SegmentType.S_SEG,
-    SegmentType.L_SEG
+    SegmentType.L_SEG,
   ],
   [DubinsPathType.LSR]: [
     SegmentType.L_SEG,
     SegmentType.S_SEG,
-    SegmentType.R_SEG
+    SegmentType.R_SEG,
   ],
   [DubinsPathType.RSL]: [
     SegmentType.R_SEG,
     SegmentType.S_SEG,
-    SegmentType.L_SEG
+    SegmentType.L_SEG,
   ],
   [DubinsPathType.RSR]: [
     SegmentType.R_SEG,
     SegmentType.S_SEG,
-    SegmentType.R_SEG
+    SegmentType.R_SEG,
   ],
   [DubinsPathType.RLR]: [
     SegmentType.R_SEG,
     SegmentType.L_SEG,
-    SegmentType.R_SEG
+    SegmentType.R_SEG,
   ],
   [DubinsPathType.LRL]: [
     SegmentType.L_SEG,
     SegmentType.R_SEG,
-    SegmentType.L_SEG
-  ]
+    SegmentType.L_SEG,
+  ],
 };
 
 export interface IDubinsNode {
@@ -81,7 +81,7 @@ interface IDubinsIntermediate {
 function dubinsIntermediate(
   q0: IDubinsNode,
   q1: IDubinsNode,
-  rho: number
+  rho: number,
 ): IDubinsIntermediate {
   if (rho <= 0.0) {
     throw new Error("Rho is negative");
@@ -104,7 +104,7 @@ function dubinsIntermediate(
     cosA: Math.cos(alpha),
     cosB: Math.cos(beta),
     cosASubB: Math.cos(alpha - beta),
-    dSq: d * d
+    dSq: d * d,
   };
 }
 
@@ -118,7 +118,7 @@ function dubinsLSL(ins: IDubinsIntermediate): SegmentLengths {
     return [
       M.modCircle(tmp1 - ins.alpha),
       Math.sqrt(pSq),
-      M.modCircle(ins.beta - tmp1)
+      M.modCircle(ins.beta - tmp1),
     ];
   }
 
@@ -150,7 +150,7 @@ function dubinsLSR(ins: IDubinsIntermediate): SegmentLengths {
     return [
       M.modCircle(tmp0 - ins.alpha),
       p,
-      M.modCircle(tmp0 - M.modCircle(ins.beta))
+      M.modCircle(tmp0 - M.modCircle(ins.beta)),
     ];
   }
 
@@ -166,7 +166,7 @@ function dubinsRSR(ins: IDubinsIntermediate): SegmentLengths {
     return [
       M.modCircle(ins.alpha - tmp1),
       Math.sqrt(pSq),
-      M.modCircle(tmp1 - ins.beta)
+      M.modCircle(tmp1 - ins.beta),
     ];
   }
 
@@ -184,7 +184,7 @@ function dubinsLRL(ins: IDubinsIntermediate): SegmentLengths {
     return [
       t,
       p,
-      M.modCircle(M.modCircle(ins.beta) - ins.alpha - t + M.modCircle(p))
+      M.modCircle(M.modCircle(ins.beta) - ins.alpha - t + M.modCircle(p)),
     ];
   }
 
@@ -211,19 +211,19 @@ const dubinsWords = {
   [DubinsPathType.LSR]: dubinsLSR,
   [DubinsPathType.RSR]: dubinsRSR,
   [DubinsPathType.LRL]: dubinsLRL,
-  [DubinsPathType.RLR]: dubinsRLR
+  [DubinsPathType.RLR]: dubinsRLR,
 };
 
 export function dubinsShortestPath(
   q0: IDubinsNode,
   q1: IDubinsNode,
-  rho: number
+  rho: number,
 ) {
   const path: IDubinsPath = {
     qi: { ...q0 },
     rho,
     segmentLengths: [0, 0, 0],
-    type: 0
+    type: 0,
   };
 
   const intermediates = dubinsIntermediate(q0, q1, rho);
@@ -264,29 +264,29 @@ const SEGMENTS = {
     return {
       x: Math.sin(qi.angle + t) - Math.sin(qi.angle) + qi.x,
       y: -Math.cos(qi.angle + t) + Math.cos(qi.angle) + qi.y,
-      angle: t + qi.angle
+      angle: t + qi.angle,
     };
   },
   [SegmentType.R_SEG]: (t: number, qi: IDubinsNode): IDubinsNode => {
     return {
       x: -Math.sin(qi.angle - t) + Math.sin(qi.angle) + qi.x,
       y: Math.cos(qi.angle - t) - Math.cos(qi.angle) + qi.y,
-      angle: -t + qi.angle
+      angle: -t + qi.angle,
     };
   },
   [SegmentType.S_SEG]: (t: number, qi: IDubinsNode): IDubinsNode => {
     return {
       x: Math.cos(qi.angle) * t + qi.x,
       y: Math.sin(qi.angle) * t + qi.y,
-      angle: qi.angle
+      angle: qi.angle,
     };
-  }
+  },
 };
 
 function dubinsSegment(
   t: number,
   qi: IDubinsNode,
-  type: SegmentType
+  type: SegmentType,
 ): IDubinsNode {
   return SEGMENTS[type](t, qi);
 }
@@ -323,13 +323,13 @@ export function dubinsPathSample(path: IDubinsPath, t: number) {
   return {
     x: q.x * path.rho + path.qi.x,
     y: q.y * path.rho + path.qi.y,
-    angle: M.modCircle(q.angle)
+    angle: M.modCircle(q.angle),
   };
 }
 
-export const plotDubinsPathGen = function*(
+export const plotDubinsPathGen = function* (
   path: IDubinsPath,
-  stepSize: number
+  stepSize: number,
 ) {
   let t = 0.0;
   const length = dubinsPathLength(path);

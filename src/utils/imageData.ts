@@ -16,7 +16,7 @@ export interface Pixel {
 export const getPixelColor = (
   imageData: ImageData,
   x: number,
-  y: number
+  y: number,
 ): PixelColor => {
   const index = 4 * (x + y * imageData.width);
   const data = imageData.data;
@@ -27,7 +27,7 @@ export const getPixelColor = (
     r: data[index],
     g: data[index + 1],
     b: data[index + 2],
-    a: data[index + 3]
+    a: data[index + 3],
   };
 };
 
@@ -36,12 +36,12 @@ export const getRect = (
   x1: number,
   y1: number,
   x2: number,
-  y2: number
+  y2: number,
 ) =>
   plotRect(x1, y1, x2, y2).map(({ x, y }) => ({
     color: getPixelColor(imageData, x, y),
     x,
-    y
+    y,
   }));
 
 export const isMatchingColor = (colA: PixelColor, colB: PixelColor) =>

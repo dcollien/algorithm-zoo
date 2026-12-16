@@ -9,7 +9,7 @@ import {
   faBackward,
   faStepForward,
   faAngleRight,
-  faAngleDoubleRight
+  faAngleDoubleRight,
 } from "@fortawesome/free-solid-svg-icons";
 
 import { Toolbar, ToolbarItem, ToolbarSeparator } from "@ariakit/react";
@@ -17,7 +17,7 @@ import { Toolbar, ToolbarItem, ToolbarSeparator } from "@ariakit/react";
 import { toolbarCss } from "../../styles/toolbar";
 
 const buttonCss = css({
-  minWidth: "100px"
+  minWidth: "100px",
 });
 interface IStepPlayer {
   onStep: () => void;
@@ -40,14 +40,14 @@ export const StepPlayer: React.FC<IStepPlayer> = ({
   speed,
   canStep,
   canReset,
-  isPlaying
+  isPlaying,
 }) => {
   const [_isPlaying, setIsPlaying] = useState(false);
 
   if (isPlaying === undefined) {
     isPlaying = _isPlaying;
   }
-  
+
   useEffect(() => {
     if (!canStep) {
       setIsPlaying(false);
@@ -70,7 +70,7 @@ export const StepPlayer: React.FC<IStepPlayer> = ({
   };
   const speedToggleHandler = () => {
     onSpeedToggle();
-  }
+  };
 
   return (
     <div>
@@ -110,12 +110,17 @@ export const StepPlayer: React.FC<IStepPlayer> = ({
           )}
         </ToolbarItem>
         <ToolbarSeparator />
-        <ToolbarItem
-          className={buttonCss}
-          onClick={speedToggleHandler}
-        >
-          {speed === 1 && <><FontAwesomeIcon icon={faAngleRight} /> Slow</> }
-          {speed === 0 && <><FontAwesomeIcon icon={faAngleDoubleRight} /> Fast</> }
+        <ToolbarItem className={buttonCss} onClick={speedToggleHandler}>
+          {speed === 1 && (
+            <>
+              <FontAwesomeIcon icon={faAngleRight} /> Slow
+            </>
+          )}
+          {speed === 0 && (
+            <>
+              <FontAwesomeIcon icon={faAngleDoubleRight} /> Fast
+            </>
+          )}
         </ToolbarItem>
       </Toolbar>
     </div>

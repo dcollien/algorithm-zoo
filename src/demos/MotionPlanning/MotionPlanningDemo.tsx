@@ -31,15 +31,14 @@ interface IMotionPlanningDemoProps {
 }
 
 export const MotionPlanningDemo: React.FC<IMotionPlanningDemoProps> = ({
-  examples
+  examples,
 }) => {
   const firstExample = Object.keys(examples)[0];
   const [examplePlanner, setExamplePlanner] = useState<IExampleMotionPlan>(
-    examples[firstExample]
+    examples[firstExample],
   );
-  const [maxExplorationDistance, setMaxExplorationDistance] = useState<number>(
-    20
-  );
+  const [maxExplorationDistance, setMaxExplorationDistance] =
+    useState<number>(20);
   const [maxIterations, setMaxIterations] = useState<number>(1000);
 
   const handleExampleChange = (example: string) => {
@@ -51,7 +50,7 @@ export const MotionPlanningDemo: React.FC<IMotionPlanningDemoProps> = ({
   };
 
   const handleMaxIterationsChange = (
-    event: React.FormEvent<HTMLInputElement>
+    event: React.FormEvent<HTMLInputElement>,
   ) => {
     setMaxIterations(Number.parseInt(event.currentTarget.value));
   };
@@ -99,8 +98,9 @@ export const MotionPlanningDemo: React.FC<IMotionPlanningDemoProps> = ({
         </p>
         <p>
           Click on the environment to place a goal location (and drag to change
-          direction), then run the {examplePlanner.algorithm} algorithm. You will need to reset the
-          algorithm before changing the goal or agent position.
+          direction), then run the {examplePlanner.algorithm} algorithm. You
+          will need to reset the algorithm before changing the goal or agent
+          position.
         </p>
       </RRTPlanning>
     </div>

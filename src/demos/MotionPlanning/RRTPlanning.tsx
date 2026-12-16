@@ -2,31 +2,24 @@ import React, { useState, useEffect, useCallback } from "react";
 
 import { css } from "@emotion/css";
 
-import type {
-  IAgent,
-  IState} from "../../components/Floorplan/Floorplan";
-import {
-  Floorplan
-} from "../../components/Floorplan/Floorplan";
+import type { IAgent, IState } from "../../components/Floorplan/Floorplan";
+import { Floorplan } from "../../components/Floorplan/Floorplan";
 import type { IExampleMotionPlan } from "./MotionPlanningDemo";
 import type {
   IStepResult,
   Edge as RRTEdge,
-  IRRTStarOptions} from "../../algorithms/SpaceFilling/RRT";
-import {
-  RRT,
-  Status,
-  RRTStar
+  IRRTStarOptions,
 } from "../../algorithms/SpaceFilling/RRT";
+import { RRT, Status, RRTStar } from "../../algorithms/SpaceFilling/RRT";
 import type {
   RotationalAgentState,
-  IAlgorithmParameters
+  IAlgorithmParameters,
 } from "../../algorithms/SpaceFilling/rrtConfigs";
 import {
   holonomic2dConfig,
-  dubins2dConfig
+  dubins2dConfig,
 } from "../../algorithms/SpaceFilling/rrtConfigs";
-import type { VectLike} from "../../utils/vector";
+import type { VectLike } from "../../utils/vector";
 import { v } from "../../utils/vector";
 import type { PixelColor } from "../../utils/imageData";
 import { StepPlayer } from "../../components/StepPlayer/StepPlayer";
@@ -55,7 +48,7 @@ const toolbarCss = css`
 const rowCss = css({
   display: "flex",
   justifyContent: "center",
-  flexWrap: "wrap"
+  flexWrap: "wrap",
 });
 
 const environmentArea = css`
@@ -81,7 +74,7 @@ interface IRRTPlanningProps {
 }
 
 const isRotational = (
-  configuration: any
+  configuration: any,
 ): configuration is RotationalAgentState => {
   return configuration.angle !== undefined;
 };
@@ -92,7 +85,7 @@ const nodeRadius = 4;
 
 const renderPath = <Q extends { x: number; y: number }>(
   ctx: CanvasRenderingContext2D,
-  path: PathNode<Q>[]
+  path: PathNode<Q>[],
 ) => {
   ctx.save();
 
@@ -107,7 +100,7 @@ const renderPath = <Q extends { x: number; y: number }>(
     } else if (node.samples === undefined) {
       ctx.lineTo(node.x, node.y);
     } else {
-      node.samples.forEach(sample => {
+      node.samples.forEach((sample) => {
         ctx.lineTo(sample.x, sample.y);
       });
     }
@@ -122,7 +115,7 @@ const renderStep = (
   planStep: IStepResult<RotationalAgentState> | null,
   goal: RotationalAgentState | null,
   agentRadius: number,
-  turnRadius?: number
+  turnRadius?: number,
 ) => {
   ctx.save();
 
@@ -146,7 +139,7 @@ const renderStep = (
           const path = dubinsShortestPath(
             planStep.nearestNode,
             planStep.randomNode,
-            turnRadius
+            turnRadius,
           );
           const pathSamples = plotDubinsPathGen(path, 1);
 
@@ -162,11 +155,11 @@ const renderStep = (
         ctx.restore();
       }
 
-      nodes.forEach(node => {
+      nodes.forEach((node) => {
         const edges = planStep.edges.get(node as any);
 
         if (edges) {
-          edges.forEach(edge => {
+          edges.forEach((edge) => {
             const destination = edge.destination;
             ctx.beginPath();
             if (turnRadius !== undefined && edge.samples !== undefined) {
@@ -210,7 +203,7 @@ const renderStep = (
         planStep.randomNode.y,
         nodeRadius,
         0,
-        2 * Math.PI
+        2 * Math.PI,
       );
       ctx.fill();
       ctx.stroke();
@@ -224,7 +217,7 @@ const renderStep = (
         planStep.newNode.y,
         nodeRadius,
         0,
-        2 * Math.PI
+        2 * Math.PI,
       );
       ctx.fill();
       ctx.stroke();
@@ -273,30 +266,30 @@ interface PathNode<Q> {
 
 const findPath = <Q extends { x: number; y: number }>(
   nodes: Q[],
-  edges: Map<Q, RRTEdge<Q>[]>
+  edges: Map<Q, RRTEdge<Q>[]>,
 ) => {
   const nodeLookup = new Map<Q, GraphNode>();
   const edgeLookup = new Map<Edge, RRTEdge<Q>>();
-  const graph: GraphNode[] = nodes.map(node => {
+  const graph: GraphNode[] = nodes.map((node) => {
     const graphNode = {
       x: node.x,
-      y: node.y
+      y: node.y,
     };
     nodeLookup.set(node, graphNode);
     return graphNode;
   });
 
-  nodes.forEach(node => {
+  nodes.forEach((node) => {
     const graphNode = nodeLookup.get(node);
     const connectedNodes = edges.get(node);
 
     if (graphNode && connectedNodes) {
       const edges: Edge[] = [];
 
-      connectedNodes.forEach(edge => {
+      connectedNodes.forEach((edge) => {
         const graphEdge = {
           weight: v.dist(node, edge.destination),
-          destination: nodeLookup.get(edge.destination)
+          destination: nodeLookup.get(edge.destination),
         };
         if (graphEdge.destination !== undefined) {
           edgeLookup.set(graphEdge as Edge, edge);
@@ -310,7 +303,11 @@ const findPath = <Q extends { x: number; y: number }>(
 
   const goal = graph[graph.length - 1];
   const heuristic = euclidean(goal);
-  const search = AStarSearch.search(graph[0], node => node === goal, heuristic);
+  const search = AStarSearch.search(
+    graph[0],
+    (node) => node === goal,
+    heuristic,
+  );
 
   let step = search.next();
   let result: SearchStepResult = step.value;
@@ -326,13 +323,13 @@ const findPath = <Q extends { x: number; y: number }>(
   const resultPath: PathNode<Q>[] = [];
   nodePath.forEach((node, i) => {
     const next = i !== nodePath.length - 1 ? nodePath[i + 1] : null;
-    node.edges?.forEach(edge => {
+    node.edges?.forEach((edge) => {
       if (edge.destination === next) {
         const rrtEdge = edgeLookup.get(edge);
         resultPath.push({
           x: node.x,
           y: node.y,
-          samples: rrtEdge?.samples
+          samples: rrtEdge?.samples,
         });
       }
     });
@@ -393,31 +390,28 @@ export const RRTPlanning: React.FC<IRRTPlanningProps> = ({
   maxExplorationDistance,
   maxIterations,
   neighbourhoodRadius,
-  children
+  children,
 }) => {
   const [speed, setSpeed] = useState(0);
   const [playInterval, setPlayInterval] = useState<number | undefined>();
   const [isPlaying, setIsPlaying] = useState(false);
-  const [planStep, setPlanStep] = useState<IStepResult<
-    RotationalAgentState
-  > | null>(null);
+  const [planStep, setPlanStep] =
+    useState<IStepResult<RotationalAgentState> | null>(null);
   const [canStep, setCanStep] = useState<boolean>(true);
   const [path, setPath] = useState<PathNode<RotationalAgentState>[] | null>(
-    null
+    null,
   );
 
   const [start, setStart] = useState<RotationalAgentState>(() => ({
     ...example.initialAgent.position,
-    angle: example.initialAgent.angle
+    angle: example.initialAgent.angle,
   }));
 
   const [goal, setGoal] = useState<RotationalAgentState | null>(null);
-  const [rrtConfig, setRrtConfig] = useState<IRRTStarOptions<
-    RotationalAgentState
-  > | null>(null);
-  const [rrtPlanner, setRrtPlanner] = useState<RRT<
-    RotationalAgentState
-  > | null>(null);
+  const [rrtConfig, setRrtConfig] =
+    useState<IRRTStarOptions<RotationalAgentState> | null>(null);
+  const [rrtPlanner, setRrtPlanner] =
+    useState<RRT<RotationalAgentState> | null>(null);
   const [floorplanImage, setFloorplanImage] = useState<ImageData | null>(null);
 
   const renderOverlay = (ctx: CanvasRenderingContext2D) => {
@@ -426,7 +420,7 @@ export const RRTPlanning: React.FC<IRRTPlanningProps> = ({
       planStep,
       goal,
       example.initialAgent.radius,
-      example.turnRadius
+      example.turnRadius,
     );
     if (path) {
       renderPath(ctx, path);
@@ -452,8 +446,8 @@ export const RRTPlanning: React.FC<IRRTPlanningProps> = ({
         maxIterations,
         turnRadius: example.turnRadius,
         goalBias: example.goalBias,
-        neighbourhoodRadius
-      })
+        neighbourhoodRadius,
+      }),
     );
   }, [
     example.turnRadius,
@@ -463,7 +457,7 @@ export const RRTPlanning: React.FC<IRRTPlanningProps> = ({
     floorplanImage,
     goal,
     neighbourhoodRadius,
-    maxExplorationDistance
+    maxExplorationDistance,
   ]);
 
   useEffect(() => {
@@ -487,7 +481,7 @@ export const RRTPlanning: React.FC<IRRTPlanningProps> = ({
         const initialState = start as VectLike;
         return rrtPlanner.generatePlan({
           ...initialState,
-          angle: 0 // ignore angle for holonomic configuration
+          angle: 0, // ignore angle for holonomic configuration
         });
       }
     } else {
@@ -497,7 +491,7 @@ export const RRTPlanning: React.FC<IRRTPlanningProps> = ({
 
   const onStop = useCallback(() => {
     setIsPlaying(false);
-    setPlayInterval(playInterval => {
+    setPlayInterval((playInterval) => {
       window.clearInterval(playInterval);
       return undefined;
     });
@@ -515,7 +509,7 @@ export const RRTPlanning: React.FC<IRRTPlanningProps> = ({
   const onReset = useCallback(() => {
     onStop();
 
-    setRrtPlanner(rrtPlanner => {
+    setRrtPlanner((rrtPlanner) => {
       if (rrtPlanner) {
         rrtPlanner.generator = undefined;
       }
@@ -536,7 +530,7 @@ export const RRTPlanning: React.FC<IRRTPlanningProps> = ({
       setGoal({
         x: Math.floor(position.x),
         y: Math.floor(position.y),
-        angle: 0
+        angle: 0,
       });
     }
   };
@@ -553,7 +547,7 @@ export const RRTPlanning: React.FC<IRRTPlanningProps> = ({
         y: Math.floor(drag.y1),
         angle: v
           .sub({ x: drag.x2, y: drag.y2 }, { x: drag.x1, y: drag.y1 })
-          .angle()
+          .angle(),
       });
     }
   };
@@ -561,7 +555,7 @@ export const RRTPlanning: React.FC<IRRTPlanningProps> = ({
   const onAgentMove = (agent: IAgent) => {
     setStart({
       ...agent.position,
-      angle: agent.angle
+      angle: agent.angle,
     });
   };
 
@@ -600,7 +594,7 @@ export const RRTPlanning: React.FC<IRRTPlanningProps> = ({
   }, [canStep, isPlaying, onStop, playInterval]);
 
   const startPlay = useCallback(() => {
-    setPlayInterval(playInterval => {
+    setPlayInterval((playInterval) => {
       if (playInterval !== undefined) {
         window.clearInterval(playInterval);
       }
@@ -608,7 +602,7 @@ export const RRTPlanning: React.FC<IRRTPlanningProps> = ({
         () => {
           onStep();
         },
-        speed === 0 ? 500 : 10
+        speed === 0 ? 500 : 10,
       );
     });
   }, [onStep, speed]);

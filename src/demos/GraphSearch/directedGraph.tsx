@@ -1,4 +1,3 @@
-
 import type { DrawnGraphNode } from "../../components/Graph/Graph";
 import type { GraphNode } from "../../dataStructures/Graph";
 import { euclidean } from "../../algorithms/DiscreteSearch/heuristics";
@@ -56,7 +55,7 @@ const greedyHeuristic = {
       in the order of the geometrically closest to the goal first.
     </>
   ),
-  func: (goal: GraphNode) => euclidean(goal)
+  func: (goal: GraphNode) => euclidean(goal),
 };
 
 const aStarHeuristic = {
@@ -71,7 +70,7 @@ const aStarHeuristic = {
       finding the shortest cost path.
     </>
   ),
-  func: (goal: GraphNode) => (node: GraphNode) => euclidean(goal)(node) / 200
+  func: (goal: GraphNode) => (node: GraphNode) => euclidean(goal)(node) / 200,
 };
 
 export const directedGraph = {
@@ -82,6 +81,6 @@ export const directedGraph = {
   height: 400,
   heuristics: {
     [SearchStrategy.A_STAR]: aStarHeuristic,
-    [SearchStrategy.BEST_FIRST]: greedyHeuristic
-  }
+    [SearchStrategy.BEST_FIRST]: greedyHeuristic,
+  },
 };
