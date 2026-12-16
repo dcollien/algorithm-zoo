@@ -8,9 +8,7 @@ const host = async (
   path: string,
   { setup = {}, initDelay = 0 }: { setup?: object; initDelay?: number } = {},
 ) => {
-  await page.goto(
-    "http://localhost:4173/algorithm-zoo/maze/__host_not_found__",
-  );
+  await page.goto("http://localhost:4173/maze/__host_not_found__");
   await page.setContent(
     `<iframe id="widget" style="width: 1300px; height: 900px; border: 0"></iframe>`,
   );
@@ -38,7 +36,7 @@ const host = async (
       });
       frame.src = src;
     },
-    { src: `http://localhost:4173/algorithm-zoo/${path}`, setup, initDelay },
+    { src: `http://localhost:4173/${path}`, setup, initDelay },
   );
   await expect.poll(() => page.frames().length).toBe(2);
   return page.frames()[1];

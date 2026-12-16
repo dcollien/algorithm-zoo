@@ -9,14 +9,14 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   use: {
-    baseURL: "http://localhost:4173/algorithm-zoo/",
+    baseURL: "http://localhost:4173/",
     viewport: { width: 1300, height: 950 },
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
     // --bypass-lock: Vite allows one preview per project by default
     command: "npm run preview -- --port 4173 --strictPort --bypass-lock",
-    url: "http://localhost:4173/algorithm-zoo/",
+    url: "http://localhost:4173/",
     reuseExistingServer: !process.env.CI,
   },
 });

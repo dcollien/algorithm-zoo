@@ -2,18 +2,18 @@
 
 Example implementations of AI-related algorithms which can be stepped through and operate within virtual environments and demonstrations.
 
-Live at <https://dcollien.github.io/algorithm-zoo/>.
+Live at <https://algorithms.cs101.com/>.
 
 ## What's here
 
 An npm workspaces monorepo with two apps, deployed together:
 
-- [`packages/pathfinding`](packages/pathfinding): step-through demos with flowcharts (React + TypeScript). Served at `/algorithm-zoo/`.
+- [`packages/pathfinding`](packages/pathfinding): step-through demos with flowcharts (React + TypeScript). Served at `/`.
   - Graph search: depth-first, breadth-first, uniform cost, best-first and A\* (`?demo=bfs`, `?demo=a-star-search`, …).
   - Motion planning: RRT and RRT\* for a drone and a Dubins-path vacuum cleaner (`?demo=rrt`, `?demo=rrt-star`).
   - A Dubins path viewer (`?demo=dubins`).
 - [`packages/ui`](packages/ui): the shared design system both apps use: [React Aria Components](https://react-spectrum.adobe.com/react-aria/components.html) with our own styles, [Tabler icons](https://tabler.io/icons), the page layout, playback controls, and embedding and URL parameter helpers.
-- [`packages/maze`](packages/maze): a grid maze playground. Draw or generate mazes and watch 13 search algorithms explore them (React, sharing the demos' components). Served at `/algorithm-zoo/maze/`. It can also be embedded in a learning environment, which sets it up via `postMessage`.
+- [`packages/maze`](packages/maze): a grid maze playground. Draw or generate mazes and watch 13 search algorithms explore them (React, sharing the demos' components). Served at `/maze/`. It can also be embedded in a learning environment, which sets it up via `postMessage`.
 
 ## Embedding
 
@@ -43,8 +43,8 @@ Needs Node 22 or later.
 
 ```sh
 npm install
-npm run dev        # pathfinding demos at http://localhost:5173/algorithm-zoo/
-npm run dev:maze   # maze at http://localhost:5173/algorithm-zoo/maze/
+npm run dev        # pathfinding demos at http://localhost:5173/
+npm run dev:maze   # maze at http://localhost:5173/maze/
 ```
 
 ## Checks

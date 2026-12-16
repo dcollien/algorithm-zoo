@@ -237,7 +237,7 @@ test.describe("Embed dialog", () => {
     const dialog = await openEmbed(page);
     const link = dialog.getByRole("textbox", { name: "Link", exact: true });
     await expect(link).toHaveValue(
-      /\/algorithm-zoo\/\?demo=a-star-search&example=2&start=A&goal=G$/,
+      /:4173\/\?demo=a-star-search&example=2&start=A&goal=G$/,
     );
     await expect(
       dialog.getByRole("textbox", { name: "iframe code" }),

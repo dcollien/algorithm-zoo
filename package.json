@@ -10,7 +10,7 @@
     "dev": "npm run dev -w pathfinding",
     "dev:maze": "npm run dev -w maze",
     "build": "npm run build --workspaces --if-present && node scripts/assemble-site.mjs",
-    "preview": "vite preview --outDir dist --base /algorithm-zoo/",
+    "preview": "vite preview --outDir dist --base /",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "lint": "eslint .",
