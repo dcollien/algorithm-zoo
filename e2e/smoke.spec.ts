@@ -84,7 +84,7 @@ for (const demo of [
     await expect(page.locator("svg[id^=mermaid]")).toBeVisible();
     await play(page);
     await waitUntilStopped(page);
-    expect(await highlightedStep(page)).toBe("goal");
+    await expect.poll(() => highlightedStep(page)).toBe("goal");
     await expect(status(page)).toContainText("Path found");
   });
 }

@@ -73,21 +73,44 @@ export const Mermaid = ({ children }: IMermaidProps) => {
   const renderCount = useRef(0);
   const container = useRef<HTMLDivElement>(null);
   const [svg, setSvg] = useState("");
+  const latest = useRef(children);
+  const isRendering = useRef(false);
+  const isMounted = useRef(true);
 
   useEffect(() => {
-    let cancelled = false;
-    // mermaid.render() deletes any existing element with the given id,
-    // so each render needs an id that isn't the one currently displayed.
-    const renderId = `${baseId}-${renderCount.current++}`;
-    mermaid
-      .render(renderId, children, getScratchArea())
-      .then(({ svg }) => {
-        if (!cancelled) setSvg(svg);
-      })
-      .catch((error: unknown) => console.error("Mermaid render failed", error));
+    isMounted.current = true;
     return () => {
-      cancelled = true;
+      isMounted.current = false;
     };
+  }, []);
+
+  // Mermaid renders one chart at a time. Playing fast changes the chart
+  // faster than a slow machine can render it, so rather than queueing every
+  // step, render only the newest chart once the current render finishes.
+  useEffect(() => {
+    latest.current = children;
+    if (isRendering.current) return;
+    isRendering.current = true;
+    void (async () => {
+      for (;;) {
+        const source = latest.current;
+        // mermaid.render() deletes any existing element with the given id,
+        // so each render needs an id that isn't the one currently displayed.
+        const renderId = `${baseId}-${renderCount.current++}`;
+        try {
+          const result = await mermaid.render(
+            renderId,
+            source,
+            getScratchArea(),
+          );
+          if (isMounted.current) setSvg(result.svg);
+        } catch (error: unknown) {
+          console.error("Mermaid render failed", error);
+        }
+        if (latest.current === source) break;
+      }
+      isRendering.current = false;
+    })();
   }, [baseId, children]);
 
   useLayoutEffect(() => {
