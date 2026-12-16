@@ -9,7 +9,7 @@
     "preview": "vite preview"
   },
   "devDependencies": {
-    "vite": "^5.0.8"
+    "vite": "^8.4.4"
   },
   "dependencies": {
     "es-collections": "^0.0.2"
