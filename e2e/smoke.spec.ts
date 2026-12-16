@@ -186,3 +186,26 @@ test.describe("maze", () => {
     (page as Page & { errors: string[] }).errors.length = 0;
   });
 });
+
+test("the page doesn't jump about while a demo plays", async ({ page }) => {
+  await page.goto("?demo=a-star-search");
+  await expect(page.locator("svg[id^=mermaid]")).toBeVisible();
+  await page.getByRole("button", { name: "Fast" }).click();
+  await page.getByRole("button", { name: "Play" }).click();
+  // Scrolled to the bottom, any change in page height moves the view
+  await page.evaluate(() =>
+    window.scrollTo(0, document.documentElement.scrollHeight),
+  );
+  const layouts = await page.evaluate(async () => {
+    const seen = new Set<string>();
+    const end = performance.now() + 3000;
+    while (performance.now() < end) {
+      await new Promise(requestAnimationFrame);
+      seen.add(
+        `${document.documentElement.scrollHeight}/${Math.round(window.scrollY)}`,
+      );
+    }
+    return [...seen];
+  });
+  expect(layouts).toHaveLength(1);
+});

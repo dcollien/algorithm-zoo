@@ -10,6 +10,27 @@ mermaid.initialize({
   flowchart: { wrappingWidth: 1000 },
 });
 
+// mermaid.render() measures text in a temporary element. By default that's
+// added to the end of the page, which briefly makes the page taller and
+// scrolls it about on every render. Measure in a fixed, off-screen area
+// instead, which never affects the page's size.
+let scratchArea: HTMLElement | null = null;
+const getScratchArea = () => {
+  if (!scratchArea) {
+    scratchArea = document.createElement("div");
+    scratchArea.setAttribute("aria-hidden", "true");
+    Object.assign(scratchArea.style, {
+      position: "fixed",
+      top: "0",
+      left: "-100000px",
+      visibility: "hidden",
+      pointerEvents: "none",
+    });
+    document.body.appendChild(scratchArea);
+  }
+  return scratchArea;
+};
+
 interface IMermaidProps {
   children: string;
 }
@@ -25,7 +46,7 @@ export const Mermaid = ({ children }: IMermaidProps) => {
     // so each render needs an id that isn't the one currently displayed.
     const renderId = `${baseId}-${renderCount.current++}`;
     mermaid
-      .render(renderId, children)
+      .render(renderId, children, getScratchArea())
       .then(({ svg }) => {
         if (!cancelled) setSvg(svg);
       })
