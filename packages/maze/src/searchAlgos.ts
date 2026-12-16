@@ -95,7 +95,7 @@ function* search(
 
   open.add(current, 0);
 
-  while (!isGoal(current)) {
+  for (;;) {
     if (open.size === 0) {
       yield show("giveup");
       return;
@@ -104,6 +104,7 @@ function* search(
     yield show("loop");
 
     current = open.remove();
+    if (isGoal(current)) break;
     closed.add(current);
 
     const neighbours = expandNode(current);
@@ -293,12 +294,12 @@ function* depthLimited(
 ): Generator<SearchStep> {
   yield opts.show("loop", node);
 
-  if (bound === 0) {
-    returnVal.goal = false;
+  if (opts.isGoal(node)) {
+    returnVal.goal = true;
     returnVal.node = node;
     return;
-  } else if (opts.isGoal(node)) {
-    returnVal.goal = true;
+  } else if (bound === 0) {
+    returnVal.goal = false;
     returnVal.node = node;
     return;
   }
@@ -496,7 +497,7 @@ const algos = {
     const closed = new Set<Node>();
     const show = depthFirstShow(() => nodes, closed);
 
-    for (let bound = 1; ; bound++) {
+    for (let bound = 0; ; bound++) {
       nodes = new NodeStore();
       nodes.set(start, { parent: null, cost: 0 });
       const result: DepthLimitedResult = {};

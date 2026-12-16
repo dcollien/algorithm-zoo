@@ -176,6 +176,38 @@ describe.each(allAlgos)("%s with the goal walled off", (name) => {
   });
 });
 
+// IDA* may legitimately reach the goal and cut it off when its total cost
+// is over the current threshold
+describe.each(
+  allAlgos.filter(
+    (name) =>
+      name !== "IDAstar" && name !== "biCostDirected" && name !== "biAStar",
+  ),
+)("%s", (name) => {
+  it("stops as soon as it reaches the goal, without expanding it", () => {
+    for (let i = 0; i < 5; i++) {
+      const maze = generate("tree", 9);
+      const grid = createGrid(maze.maze, maze.width, maze.height);
+      const [start] = grid.find(START);
+      const [goal] = grid.find(GOAL);
+      const steps = [
+        ...algos[name](
+          start,
+          (node) => node === goal,
+          grid.neighbours,
+          grid.heuristics.manhatten(goal),
+        ),
+      ];
+      const atGoal = steps.flatMap((step, index) =>
+        step.current === goal ? [{ index, action: step.action }] : [],
+      );
+      expect(atGoal.map((step) => step.action)).not.toContain("expanded");
+      expect(atGoal[0].index).toBeGreaterThanOrEqual(steps.length - 2);
+      expect(steps.at(-1)!.action).toBe("found");
+    }
+  });
+});
+
 describe("cell costs", () => {
   it("charges 1 to step onto the start or goal, like open floor", () => {
     expect(weightOf(START)).toBe(1);

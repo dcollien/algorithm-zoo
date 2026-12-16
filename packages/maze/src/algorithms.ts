@@ -183,7 +183,7 @@ export const algorithmList: Algorithm[] = [
     id: "bicost",
     name: "Bi-Directional Cost-Directed Search",
     description:
-      "Performs cost-directed searches from both the start and the goal towards each other.",
+      "Performs cost-directed searches from both the start and the goal towards each other. It stops where the two searches first meet, so on weighted mazes the path it finds may not be the cheapest.",
     search: searchTypes.biCostDirected,
     code: searchCode.biCostDirected,
     bidirectional: true,
@@ -192,7 +192,7 @@ export const algorithmList: Algorithm[] = [
     id: "biastarman",
     name: "Bi-Directional A* - Manhattan distance heuristic",
     description:
-      "Performs A* searches from both the start and the goal towards each other.",
+      "Performs A* searches from both the start and the goal towards each other. It stops where the two searches first meet, so on weighted mazes the path it finds may not be the cheapest.",
     search: searchTypes.biAStar,
     code: searchCode.biAStar,
     heuristic: "manhatten",
@@ -202,7 +202,7 @@ export const algorithmList: Algorithm[] = [
     id: "biastareuc",
     name: "Bi-Directional A* - Euclidean distance heuristic",
     description:
-      "Performs A* searches from both the start and the goal towards each other.",
+      "Performs A* searches from both the start and the goal towards each other. It stops where the two searches first meet, so on weighted mazes the path it finds may not be the cheapest.",
     search: searchTypes.biAStar,
     code: searchCode.biAStar,
     heuristic: "euclid",

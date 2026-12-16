@@ -35,8 +35,8 @@ while OPEN is not empty and the lowest rank item in OPEN is not the GOAL:
   add current to CLOSED
   for each neighbour in neighbours of current:
     cost = g(current) + movementCost(current, neighbour)
-    if neighbor in OPEN and cost less than g(neighbor):
-      remove neighbor from OPEN, because new path is better
+    if neighbour in OPEN and cost less than g(neighbour):
+      remove neighbour from OPEN, because new path is better
     if neighbour not in OPEN and neighbour not in CLOSED:
       set g(neighbour) to cost
       add neighbour to OPEN with rank g(neighbour)
@@ -69,10 +69,10 @@ while OPEN is not empty and the lowest rank item in OPEN is not the GOAL:
   add current to CLOSED
   for each neighbour in neighbours of current:
     cost = g(current) + movementCost(current, neighbour)
-    if neighbor in OPEN and cost less than g(neighbor):
-      remove neighbor from OPEN, because new path is better
-    if neighbor in CLOSED and cost less than g(neighbor):
-      remove neighbor from CLOSED, in case heuristic isn't admissible
+    if neighbour in OPEN and cost less than g(neighbour):
+      remove neighbour from OPEN, because new path is better
+    if neighbour in CLOSED and cost less than g(neighbour):
+      remove neighbour from CLOSED, in case heuristic isn't admissible
     if neighbour not in OPEN and neighbour not in CLOSED:
       set g(neighbour) to cost
       add neighbour to OPEN with rank g(neighbour) + h(neighbour)
@@ -96,16 +96,16 @@ const iterativeDeepening = `ids(start):
     bound = bound + 1
 
 search(node, bound, parents, visited):
-  if bound is 0 then return bound
   if node is the GOAL then return GOAL_VALUE
+  if bound is 0 then return bound
 
   isDeadEnd = true
 
   add node to visited
 
-  for each neighbour in neighbours of current:
+  for each neighbour in neighbours of node:
     if neighbour not in visited:
-      set parents[neighbour] to current
+      set parents[neighbour] to node
       result = search(neighbour, bound - 1, parents, visited)
       if result is GOAL_VALUE:
         return result
@@ -139,10 +139,10 @@ search(node, g, bound, parents, visited):
   add node to visited
 
   min = ∞
-  for each neighbour in neighbours of current:
+  for each neighbour in neighbours of node:
     if neighbour not in visited:
-      set parents[neighbour] to current
-      cost = movementCost(current, neighbour)
+      set parents[neighbour] to node
+      cost = movementCost(node, neighbour)
       result = search(neighbour, g + cost, bound, parents, visited)
       if result is GOAL_VALUE:
         return result
@@ -169,8 +169,8 @@ while OPEN is not empty and not found:
     add current to CLOSED
     for each neighbour in neighbours of current:
       cost = g(current) + movementCost(current, neighbour)
-      if neighbor in OPEN and cost less than g(neighbor):
-        remove neighbor from OPEN, because new path is better
+      if neighbour in OPEN and cost less than g(neighbour):
+        remove neighbour from OPEN, because new path is better
       if neighbour not in OPEN and neighbour not in CLOSED:
         set g(neighbour) to cost
         add neighbour to OPEN with rank g(neighbour)
@@ -178,10 +178,12 @@ while OPEN is not empty and not found:
         set neighbour's side to the same as current
       else if neighbour's side isn't current's side:
         set neighbour's side to BOTH
+        set neighbour's parent on current's side to current
 
-if lowest ranked item in OPEN's side is BOTH:
-  start_to_middle = path of parents back to START
-  middle_to_end   = path of parents back to END
+if found:
+  middle = current
+  start_to_middle = path of parents from middle back to START
+  middle_to_end   = path of parents from middle back to END
   return reversed(start_to_middle) then middle_to_end
 else:
   return no goal found
@@ -203,10 +205,10 @@ while OPEN is not empty and not found:
     add current to CLOSED
     for each neighbour in neighbours of current:
       cost = g(current) + movementCost(current, neighbour)
-      if neighbor in OPEN and cost less than g(neighbor):
-        remove neighbor from OPEN, because new path is better
-      if neighbor in CLOSED and cost less than g(neighbor):
-        remove neighbor from CLOSED, in case heuristic isn't admissible
+      if neighbour in OPEN and cost less than g(neighbour):
+        remove neighbour from OPEN, because new path is better
+      if neighbour in CLOSED and cost less than g(neighbour):
+        remove neighbour from CLOSED, in case heuristic isn't admissible
       if neighbour not in OPEN and neighbour not in CLOSED:
         set g(neighbour) to cost
         add neighbour to OPEN with rank g(neighbour) + h(neighbour)
@@ -214,10 +216,12 @@ while OPEN is not empty and not found:
         set neighbour's side to the same as current
       else if neighbour's side isn't current's side:
         set neighbour's side to BOTH
+        set neighbour's parent on current's side to current
 
-if lowest ranked item in OPEN's side is BOTH:
-  start_to_middle = path of parents back to START
-  middle_to_end   = path of parents back to END
+if found:
+  middle = current
+  start_to_middle = path of parents from middle back to START
+  middle_to_end   = path of parents from middle back to END
   return reversed(start_to_middle) then middle_to_end
 else:
   return no goal found`;
