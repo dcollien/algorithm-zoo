@@ -33,9 +33,11 @@ interface IMotionPlanningDemoProps {
 // A number input which keeps whatever is typed, but only reports
 // positive whole numbers.
 const PositiveIntInput = ({
+  label,
   value,
   onChange,
 }: {
+  label: string;
   value: number;
   onChange: (value: number) => void;
 }) => {
@@ -43,6 +45,7 @@ const PositiveIntInput = ({
   return (
     <input
       type="number"
+      aria-label={label}
       min={1}
       value={text}
       onChange={(event) => {
@@ -83,6 +86,7 @@ export const MotionPlanningDemo = ({ examples }: IMotionPlanningDemoProps) => {
           <div>Maximum exploration distance per iteration:</div>
           <div>
             <PositiveIntInput
+              label="Maximum exploration distance per iteration"
               value={maxExplorationDistance}
               onChange={setMaxExplorationDistance}
             />
@@ -90,6 +94,7 @@ export const MotionPlanningDemo = ({ examples }: IMotionPlanningDemoProps) => {
           <div>Maximum iterations:</div>
           <div>
             <PositiveIntInput
+              label="Maximum iterations"
               value={maxIterations}
               onChange={setMaxIterations}
             />

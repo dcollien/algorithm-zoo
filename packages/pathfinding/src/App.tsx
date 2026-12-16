@@ -50,6 +50,9 @@ const DemoList = () => (
           <a href={`?demo=${key}`}>{title}</a>
         </li>
       ))}
+      <li>
+        <a href="maze/">Maze search playground</a>
+      </li>
     </ul>
   </>
 );

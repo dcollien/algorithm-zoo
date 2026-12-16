@@ -6,3 +6,5 @@ coverage
 .env*.local
 npm-debug.log*
 .vite
+test-results
+playwright-report
