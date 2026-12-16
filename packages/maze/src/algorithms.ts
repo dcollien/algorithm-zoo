@@ -211,6 +211,15 @@ export const algorithmList: Algorithm[] = [
 ];
 
 // The host's setup can hide algorithms, by id
+// The `algorithms` URL parameter: a comma-separated list of algorithm ids
+// to offer, or null to offer them all
+export const offeredAlgosOf = (param: string | null): string[] | null => {
+  const ids = (param ?? "")
+    .split(",")
+    .filter((id) => algorithmList.some((algorithm) => algorithm.id === id));
+  return ids.length ? ids : null;
+};
+
 export const hiddenAlgosOf = (setup: unknown): string[] => {
   const hidden = (setup as { hiddenAlgos?: unknown } | null)?.hiddenAlgos;
   return Array.isArray(hidden)

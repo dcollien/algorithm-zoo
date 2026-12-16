@@ -14,7 +14,9 @@ import {
   AlertDialog,
   Button,
   CanvasFrame,
+  Checkbox,
   ControlGroup,
+  EmbedButton,
   DotSwatch,
   getParam,
   isEmbedded,
@@ -36,6 +38,7 @@ import {
   environmentFor,
   generateMaze,
   hiddenAlgosOf,
+  offeredAlgosOf,
   mazeList,
   mazeSize,
   paints,
@@ -98,8 +101,12 @@ export const MazeView = ({
   initialAlert,
 }: MazeViewProps) => {
   const algorithms = useMemo(() => {
+    // Offer what both the URL (?algorithms=) and the LMS's setup allow
     const hidden = hiddenAlgosOf(setup);
-    const shown = algorithmList.filter(({ id }) => !hidden.includes(id));
+    const offered = offeredAlgosOf(getParam("algorithms"));
+    const shown = algorithmList.filter(
+      ({ id }) => !hidden.includes(id) && (!offered || offered.includes(id)),
+    );
     return shown.length ? shown : algorithmList;
   }, [setup]);
 
@@ -118,6 +125,10 @@ export const MazeView = ({
   const [paintIndex, setPaintIndex] = useState(0);
   const [alert, setAlert] = useState<SearchError | null>(initialAlert ?? null);
   const [isSharing, setIsSharing] = useState(false);
+  // Algorithms chosen for an embed link
+  const [embedAlgos, setEmbedAlgos] = useState(() =>
+    algorithms.map(({ id }) => id),
+  );
 
   const [renderer] = useState(
     () =>
@@ -198,11 +209,7 @@ export const MazeView = ({
         thumbnail,
         id: appId,
       };
-      if (isEmbedded()) {
-        sendToHost(message);
-      } else {
-        console.log(JSON.stringify(message));
-      }
+      sendToHost(message);
     } catch (err) {
       console.error(err);
       setAlert({
@@ -218,7 +225,8 @@ export const MazeView = ({
   const paintLabel = useId();
   const algorithm =
     algorithms.find(({ id }) => id === algorithmId) ?? algorithms[0];
-  const canShare = !exhibit && isCompressionSupported();
+  // Sharing posts the maze to the embedding LMS, so needs one
+  const canShare = !exhibit && isEmbedded() && isCompressionSupported();
   const tabLink =
     exhibit && isEmbedded() && !window.location.search.endsWith("&tab")
       ? `${window.location.href}&tab`
@@ -393,6 +401,60 @@ export const MazeView = ({
         title="Maze search playground"
         summary="Draw a maze, then watch search algorithms find their way from the start to the goal."
         homeHref="../"
+        headerActions={
+          !exhibit && (
+            <EmbedButton
+              params={{
+                environment: mazeList[Number(environment)]?.key,
+                algorithms:
+                  embedAlgos.length === algorithmList.length
+                    ? undefined
+                    : embedAlgos.join(","),
+                algorithm: embedAlgos.includes(algorithm.id)
+                  ? algorithm.id
+                  : embedAlgos[0],
+                speed: speeds.find(({ id }) => id === speed)?.key,
+              }}
+              options={
+                <fieldset className="az-options">
+                  <legend>Algorithms to offer</legend>
+                  <div className="az-options-grid">
+                    {algorithmList.map(({ id, name }) => (
+                      <Checkbox
+                        key={id}
+                        value={id}
+                        isSelected={embedAlgos.includes(id)}
+                        onChange={(isSelected) =>
+                          setEmbedAlgos((ids) =>
+                            isSelected
+                              ? algorithmList
+                                  .map((a) => a.id)
+                                  .filter((a) => a === id || ids.includes(a))
+                              : // Keep at least one
+                                ids.length > 1
+                                ? ids.filter((a) => a !== id)
+                                : ids,
+                          )
+                        }
+                      >
+                        {name}
+                      </Checkbox>
+                    ))}
+                  </div>
+                </fieldset>
+              }
+              summary={`${mazeList[Number(environment)]?.name}, ${algorithm.name}`}
+              extras={[
+                {
+                  label: "Setup link",
+                  url: `${window.location.origin}${window.location.pathname}?setup`,
+                  description:
+                    "For an OpenLearning iFrame widget with \u201CSupports custom setup\u201D: lets the teacher choose which algorithms learners see.",
+                },
+              ]}
+            />
+          )
+        }
         controls={controls}
         stage={stage}
         side={

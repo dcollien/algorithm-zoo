@@ -8,6 +8,8 @@ interface PageLayoutProps {
   // Where the "Algorithm Zoo" link goes (hidden when embedded)
   homeHref?: string;
   controls?: ReactNode;
+  // Shown in the header when not embedded, e.g. an EmbedButton
+  headerActions?: ReactNode;
   stage: ReactNode;
   side?: ReactNode;
   below?: ReactNode;
@@ -20,20 +22,26 @@ export const PageLayout = ({
   summary,
   homeHref,
   controls,
+  headerActions,
   stage,
   side,
   below,
 }: PageLayoutProps) => (
   <div className="az-page">
     <header className="az-header">
-      {homeHref !== undefined && !isEmbedded() && (
-        <a className="az-brand" href={homeHref}>
-          <IconChevronLeft size={16} aria-hidden />
-          Algorithm Zoo
-        </a>
+      <div>
+        {homeHref !== undefined && !isEmbedded() && (
+          <a className="az-brand" href={homeHref}>
+            <IconChevronLeft size={16} aria-hidden />
+            Algorithm Zoo
+          </a>
+        )}
+        <h1>{title}</h1>
+        {summary && <p className="az-summary">{summary}</p>}
+      </div>
+      {headerActions && !isEmbedded() && (
+        <div className="az-header-actions">{headerActions}</div>
       )}
-      <h1>{title}</h1>
-      {summary && <p className="az-summary">{summary}</p>}
     </header>
     {controls && (
       <div className="az-controls" role="region" aria-label="Controls">

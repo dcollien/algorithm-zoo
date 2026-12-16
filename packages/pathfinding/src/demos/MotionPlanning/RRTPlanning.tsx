@@ -4,6 +4,7 @@ import {
   ControlGroup,
   CrossSwatch,
   DotSwatch,
+  EmbedButton,
   Legend,
   LineSwatch,
   NumberField,
@@ -482,6 +483,21 @@ export const RRTPlanningDemo = ({
       title={title}
       summary={summary}
       homeHref="."
+      headerActions={
+        <EmbedButton
+          params={{
+            demo: algorithm === "RRT" ? "rrt" : "rrt-star",
+            example: exampleNames.indexOf(exampleName) + 1,
+            goal: isSteering
+              ? `${goal.x},${goal.y},${Math.round((goal.angle * 180) / Math.PI)}`
+              : `${goal.x},${goal.y}`,
+            distance: maxExplorationDistance,
+            iterations: maxIterations,
+            speed: player.isFast ? "fast" : undefined,
+          }}
+          summary={`${exampleName}, goal at ${goal.x}, ${goal.y}`}
+        />
+      }
       controls={
         <>
           <ControlGroup>

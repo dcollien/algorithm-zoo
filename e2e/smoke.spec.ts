@@ -214,3 +214,65 @@ test.describe("on a phone", () => {
     });
   }
 });
+
+test.describe("Embed dialog", () => {
+  test.use({ permissions: ["clipboard-read", "clipboard-write"] });
+
+  const openEmbed = async (page: Page) => {
+    await page.getByRole("button", { name: "Embed" }).click();
+    return page.getByRole("dialog");
+  };
+
+  test("gives a link with the page's current settings, which reopens it set up the same way", async ({
+    page,
+  }) => {
+    await page.goto("?demo=a-star-search");
+    await page.getByRole("button", { name: /Example/ }).click();
+    await page
+      .getByRole("option", { name: "Example 2: Directed Graph" })
+      .click();
+    await page.getByRole("button", { name: /Goal/ }).click();
+    await page.getByRole("option", { name: "G" }).click();
+
+    const dialog = await openEmbed(page);
+    const link = dialog.getByRole("textbox", { name: "Link", exact: true });
+    await expect(link).toHaveValue(
+      /\/algorithm-zoo\/\?demo=a-star-search&example=2&start=A&goal=G$/,
+    );
+    await expect(
+      dialog.getByRole("textbox", { name: "iframe code" }),
+    ).toHaveValue(
+      /^<iframe src="http:\/\/.+&goal=G" width="100%" height="900"/,
+    );
+
+    await dialog.getByRole("button", { name: "Copy Link" }).click();
+    const copied = await page.evaluate(() => navigator.clipboard.readText());
+    expect(copied).toBe(await link.inputValue());
+
+    await page.goto(copied);
+    await expect(page.getByRole("button", { name: /Example/ })).toContainText(
+      "Example 2",
+    );
+    await expect(page.getByRole("button", { name: /Goal/ })).toContainText("G");
+  });
+
+  test("includes the RRT goal and settings", async ({ page }) => {
+    await page.goto("?demo=rrt-star&example=4&goal=300,90,45&iterations=500");
+    const dialog = await openEmbed(page);
+    await expect(
+      dialog.getByRole("textbox", { name: "Link", exact: true }),
+    ).toHaveValue(
+      /\?demo=rrt-star&example=4&goal=300%2C90%2C45&distance=20&iterations=500$/,
+    );
+  });
+
+  test("includes the Dubins radius and poses", async ({ page }) => {
+    await page.goto("?demo=dubins&radius=80&start=100,100,0&end=400,300,90");
+    const dialog = await openEmbed(page);
+    await expect(
+      dialog.getByRole("textbox", { name: "Link", exact: true }),
+    ).toHaveValue(
+      /\?demo=dubins&radius=80&start=100%2C100%2C0&end=400%2C300%2C90$/,
+    );
+  });
+});

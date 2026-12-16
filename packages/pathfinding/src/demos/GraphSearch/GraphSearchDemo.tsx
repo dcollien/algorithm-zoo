@@ -5,6 +5,7 @@ import {
   CanvasFrame,
   ControlGroup,
   DotSwatch,
+  EmbedButton,
   Legend,
   LineSwatch,
   PageLayout,
@@ -340,6 +341,18 @@ export const GraphSearchDemo = ({
       title={title}
       summary={description}
       homeHref="."
+      headerActions={
+        <EmbedButton
+          params={{
+            demo: DEMO_KEYS[searchStrategy],
+            example: exampleNames.indexOf(exampleName) + 1,
+            start: start.label,
+            goal: goal.label,
+            speed: player.isFast ? "fast" : undefined,
+          }}
+          summary={`${exampleName}, from ${start.label} to ${goal.label}${player.isFast ? ", fast" : ""}`}
+        />
+      }
       controls={
         <>
           <ControlGroup>

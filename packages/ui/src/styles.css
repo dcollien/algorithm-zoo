@@ -95,7 +95,18 @@ pre {
 }
 
 .az-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
   padding: 16px 0 12px;
+}
+
+.az-header-actions {
+  flex: none;
+  display: flex;
+  gap: 8px;
+  padding-top: 20px;
 }
 
 .az-brand {
@@ -600,6 +611,70 @@ pre {
   outline: none;
 }
 
+.az-modal.is-wide {
+  max-width: 640px;
+}
+
+.az-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.az-dialog p {
+  margin: 0;
+}
+
+.az-copy-row {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.az-copy-text {
+  flex: 1 1 auto;
+  width: auto;
+  height: auto;
+  padding: 7px 10px;
+  font-family: var(--az-mono);
+  font-size: 0.82rem;
+  line-height: 1.4;
+  resize: none;
+  word-break: break-all;
+}
+
+.az-options {
+  border: 1px solid var(--az-border);
+  border-radius: var(--az-radius-small);
+  padding: 10px 12px;
+  margin: 0;
+}
+
+.az-options legend {
+  padding: 0 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--az-muted);
+}
+
+.az-options-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 6px 16px;
+  max-height: 40vh;
+  overflow: auto;
+}
+
+.az-help {
+  font-size: 0.87rem;
+  color: var(--az-muted);
+  margin-top: 4px;
+}
+
+a.az-button {
+  text-decoration: none;
+}
+
 .az-dialog h2 {
   font-size: 1.15rem;
   margin-bottom: 8px;
@@ -608,7 +683,8 @@ pre {
 .az-dialog-actions {
   display: flex;
   justify-content: flex-end;
-  margin-top: 16px;
+  gap: 8px;
+  margin-top: 4px;
 }
 
 /* ---------- Code ---------- */

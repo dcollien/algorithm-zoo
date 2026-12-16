@@ -76,6 +76,7 @@ test.describe("embedded demo page", () => {
     await expect(
       frame.getByRole("link", { name: "Algorithm Zoo" }),
     ).toHaveCount(0);
+    await expect(frame.getByRole("button", { name: "Embed" })).toHaveCount(0);
     // The frame never scrolls itself, so nothing sticks to its top
     await expect(frame.getByRole("region", { name: "Controls" })).toHaveCSS(
       "position",

@@ -65,38 +65,19 @@ test.describe("maze", () => {
     expect(Number(status.match(/Path cost: (\d+)/)?.[1])).toBeGreaterThan(0);
   });
 
-  test("a shared link reopens the same maze", async ({ page }) => {
-    const messages: string[] = [];
-    page.on("console", (m) => {
-      if (m.type() === "log") messages.push(m.text());
-    });
+  test("offers Embed rather than Share when not in an LMS", async ({
+    page,
+  }) => {
     await openMaze(page);
-    const generated = await canvasImage(page);
-    await page.getByRole("radio", { name: "Wall" }).click();
-    // Across the middle (maze row 37, which has open floor), clear of the
-    // sticky controls
-    await canvas(page).evaluate((c) => c.scrollIntoView({ block: "center" }));
-    const box = (await canvas(page).boundingBox())!;
-    const y = box.y + 37.5 * 8;
-    await page.mouse.move(box.x + 20, y);
-    await page.mouse.down();
-    await page.mouse.move(box.x + 300, y, { steps: 5 });
-    await page.mouse.up();
-    const original = await canvasImage(page);
-    expect(original).not.toBe(generated);
-
-    await page.getByRole("button", { name: "Share" }).click();
-    await expect
-      .poll(() => messages.find((m) => m.includes('"share"')))
-      .toBeTruthy();
-    const url = JSON.parse(messages.find((m) => m.includes('"share"'))!)
-      .attachments[0].url;
-
-    await page.goto(url);
-    await expect(canvas(page)).toBeVisible();
-    await expect(page.getByRole("button", { name: "Generate" })).toHaveCount(0);
-    await expect(page.getByText("Environment", { exact: true })).toHaveCount(0);
-    expect(await canvasImage(page)).toBe(original);
+    await expect(page.getByRole("button", { name: "Share" })).toHaveCount(0);
+    await page.getByRole("button", { name: "Embed" }).click();
+    const dialog = page.getByRole("dialog");
+    await expect(
+      dialog.getByRole("textbox", { name: "Setup link" }),
+    ).toHaveValue(/\/maze\/\?setup$/);
+    await expect(
+      dialog.getByRole("textbox", { name: "Link", exact: true }),
+    ).toHaveValue(/maze\/\?environment=tree&algorithm=dfs&speed=fast$/);
   });
 
   test("a broken link shows a message and a fresh maze", async ({ page }) => {
@@ -159,6 +140,49 @@ test.describe("maze URL parameters", () => {
     await expect(page.getByRole("status")).toHaveText("Path cost: 152");
   });
 
+  test("offer only the algorithms listed", async ({ page }) => {
+    await page.goto("maze/?algorithms=bfs,astarman,nope&algorithm=astarman");
+    await expect(canvas(page)).toBeVisible();
+    await page
+      .getByRole("button", {
+        name: "A* - Manhattan distance heuristic Algorithm",
+      })
+      .click();
+    await expect(page.getByRole("option")).toHaveText([
+      "Breadth-First",
+      "A* - Manhattan distance heuristic",
+    ]);
+  });
+
+  test("can be chosen in the Embed dialog, including which algorithms to offer", async ({
+    page,
+  }) => {
+    await page.goto("maze/?environment=graph");
+    await expect(canvas(page)).toBeVisible();
+    await page.getByRole("button", { name: "Embed" }).click();
+    const dialog = page.getByRole("dialog");
+    // Untick all but two
+    for (const box of await dialog.getByRole("checkbox").all()) {
+      const name = await box.evaluate((el) => el.closest("label")?.textContent);
+      if (name !== "Breadth-First" && name !== "Cost-Directed") {
+        await box.click({ force: true });
+      }
+    }
+    const link = await dialog
+      .getByRole("textbox", { name: "Link", exact: true })
+      .inputValue();
+    expect(link).toMatch(
+      /maze\/\?environment=graph&algorithms=bfs%2Ccds&algorithm=bfs&speed=fast$/,
+    );
+
+    await page.goto(link);
+    await page.getByRole("button", { name: "Breadth-First Algorithm" }).click();
+    await expect(page.getByRole("option")).toHaveText([
+      "Breadth-First",
+      "Cost-Directed",
+    ]);
+  });
+
   test("fall back to the defaults when unknown", async ({ page }) => {
     await page.goto("maze/?environment=nope&algorithm=quantum&speed=warp");
     await expect(canvas(page)).toBeVisible();
@@ -176,20 +200,15 @@ test.describe("maze URL parameters", () => {
   });
 
   test("apply to a shared maze too", async ({ page }) => {
-    const messages: string[] = [];
-    page.on("console", (m) => {
-      if (m.type() === "log") messages.push(m.text());
-    });
-    await page.goto("maze/?environment=empty");
-    await expect(canvas(page)).toBeVisible();
-    await page.getByRole("button", { name: "Share" }).click();
-    await expect
-      .poll(() => messages.find((m) => m.includes('"share"')))
-      .toBeTruthy();
-    const url = JSON.parse(messages.find((m) => m.includes('"share"'))!)
-      .attachments[0].url;
+    // Sharing happens through the LMS hosting the maze
+    const frame = await host(page, "maze/?environment=empty");
+    await expect(canvas(frame)).toBeVisible();
+    await frame.getByRole("button", { name: "Share" }).click();
+    const share = (await expectMessage(page, "share")) as {
+      attachments: { url: string }[];
+    };
 
-    await page.goto(`${url}&algorithm=bfs&speed=slow`);
+    await page.goto(`${share.attachments[0].url}&algorithm=bfs&speed=slow`);
     await expect(canvas(page)).toBeVisible();
     await expect(page.getByRole("button", { name: "Generate" })).toHaveCount(0);
     await expect(
@@ -307,6 +326,9 @@ test.describe("embedded maze", () => {
     page,
   }) => {
     const frame = await host(page, "maze/");
+    await expect(canvas(frame)).toBeVisible();
+    await expect(frame.getByRole("button", { name: "Embed" })).toHaveCount(0);
+    await expect(frame.getByRole("button", { name: "Share" })).toBeVisible();
     await expect
       .poll(async () => (await messages(page, "resize")).at(-1)?.height)
       .toBeGreaterThan(600);

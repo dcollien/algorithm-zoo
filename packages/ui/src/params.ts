@@ -30,3 +30,18 @@ export const getNumbersParam = (name: string): number[] | null => {
   const parts = getParam(name)?.split(",").map(Number);
   return parts?.length && parts.every(Number.isFinite) ? parts : null;
 };
+
+export type EmbedParams = Record<string, string | number | undefined>;
+
+// The URL of this page with the given settings as parameters
+export const embedUrl = (
+  params: EmbedParams,
+  path = window.location.pathname,
+) => {
+  const query = new URLSearchParams();
+  for (const [name, value] of Object.entries(params)) {
+    if (value !== undefined && value !== "") query.set(name, String(value));
+  }
+  const search = query.toString();
+  return `${window.location.origin}${path}${search ? `?${search}` : ""}`;
+};

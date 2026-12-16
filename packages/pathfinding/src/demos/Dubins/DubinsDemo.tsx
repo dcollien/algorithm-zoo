@@ -2,6 +2,7 @@ import type React from "react";
 import { useState } from "react";
 import {
   CanvasFrame,
+  EmbedButton,
   Legend,
   LineSwatch,
   PageLayout,
@@ -64,6 +65,9 @@ const poseParam = (name: string, fallback: Pose): Pose => {
         angle: (degrees * Math.PI) / 180,
       };
 };
+
+const poseText = (pose: Pose) =>
+  `${Math.round(pose.x)},${Math.round(pose.y)},${Math.round((pose.angle * 180) / Math.PI)}`;
 
 type Grab = { pose: "start" | "end"; part: "position" | "heading" };
 
@@ -170,6 +174,17 @@ export const DubinsDemo = () => {
       title={demos.dubins.title}
       summary={demos.dubins.description}
       homeHref="."
+      headerActions={
+        <EmbedButton
+          params={{
+            demo: "dubins",
+            radius: turnRadius,
+            start: poseText(start),
+            end: poseText(end),
+          }}
+          summary={`turning radius ${turnRadius} px`}
+        />
+      }
       controls={
         <>
           <Slider

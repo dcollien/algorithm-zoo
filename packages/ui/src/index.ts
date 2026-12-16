@@ -34,3 +34,5 @@ export {
   getChoiceParam,
   getNumbersParam,
 } from "./params";
+export { EmbedButton } from "./EmbedDialog";
+export { embedUrl, type EmbedParams } from "./params";
