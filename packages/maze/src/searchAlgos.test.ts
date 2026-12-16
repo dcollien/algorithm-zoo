@@ -59,7 +59,11 @@ const dijkstra = ({ maze, width, height }: Maze, from: number) => {
 
 type AlgoName = keyof typeof algos;
 
-const run = (name: AlgoName, { maze, width, height }: Maze, heuristic: "manhatten" | "euclid" = "manhatten") => {
+const run = (
+  name: AlgoName,
+  { maze, width, height }: Maze,
+  heuristic: "manhatten" | "euclid" = "manhatten",
+) => {
   const grid = createGrid(maze, width, height);
   const [start] = grid.find(START);
   const [goal] = grid.find(GOAL);
@@ -69,7 +73,14 @@ const run = (name: AlgoName, { maze, width, height }: Maze, heuristic: "manhatte
 
   const search =
     name === "biCostDirected" || name === "biAStar"
-      ? algos[name](start, goal, grid.neighbours, grid.reverseNeighbours, toGoal, toStart)
+      ? algos[name](
+          start,
+          goal,
+          grid.neighbours,
+          grid.reverseNeighbours,
+          toGoal,
+          toStart,
+        )
       : algos[name](start, isGoal, grid.neighbours, toGoal);
 
   let last: SearchStep | undefined;
@@ -99,47 +110,60 @@ const expectValidPath = (m: Maze, result: ReturnType<typeof run>) => {
 
 const allAlgos = Object.keys(algos) as AlgoName[];
 // Depth-first iterative searches take exponential time on mazes with loops
-const isIterative = (name: AlgoName) => name === "iterativeDeepening" || name === "IDAstar";
+const isIterative = (name: AlgoName) =>
+  name === "iterativeDeepening" || name === "IDAstar";
 
-describe.each(Object.keys(mazeTypes) as (keyof typeof mazeTypes)[])("on a %s maze", (type) => {
-  const sizes = { small: 9, large: 31 };
+describe.each(Object.keys(mazeTypes) as (keyof typeof mazeTypes)[])(
+  "on a %s maze",
+  (type) => {
+    const sizes = { small: 9, large: 31 };
 
-  // Iterative deepening searches take exponential time, so are only run
-  // on small mazes, and not on wide-open ones
-  const isOpen = type === "empty" || type === "alternating";
-  const algosToTest = allAlgos.filter((name) => !(isIterative(name) && isOpen));
+    // Iterative deepening searches take exponential time, so are only run
+    // on small mazes, and not on wide-open ones
+    const isOpen = type === "empty" || type === "alternating";
+    const algosToTest = allAlgos.filter(
+      (name) => !(isIterative(name) && isOpen),
+    );
 
-  describe.each(algosToTest)("%s", (name) => {
-    const size = isIterative(name) ? sizes.small : sizes.large;
+    describe.each(algosToTest)("%s", (name) => {
+      const size = isIterative(name) ? sizes.small : sizes.large;
 
-    it("finds a valid path from the start to the goal", () => {
-      for (let i = 0; i < 5; i++) {
-        const maze = generate(type, size);
-        expectValidPath(maze, run(name, maze));
+      it("finds a valid path from the start to the goal", () => {
+        for (let i = 0; i < 5; i++) {
+          const maze = generate(type, size);
+          expectValidPath(maze, run(name, maze));
+        }
+      });
+
+      if (["costDirected", "aStar", "IDAstar"].includes(name)) {
+        it.each(["manhatten", "euclid"] as const)(
+          "finds the lowest-cost path (%s heuristic)",
+          (heuristic) => {
+            for (let i = 0; i < 5; i++) {
+              const maze = generate(type, size);
+              const result = run(name, maze, heuristic);
+              expect(result.last.cost).toBe(
+                dijkstra(maze, result.start).dist.get(result.goal),
+              );
+            }
+          },
+        );
+      }
+
+      if (name === "breadthFirst" || name === "iterativeDeepening") {
+        it("finds the path with the fewest steps", () => {
+          for (let i = 0; i < 5; i++) {
+            const maze = generate(type, size);
+            const result = run(name, maze);
+            expect(result.last.path.length - 1).toBe(
+              dijkstra(maze, result.start).steps.get(result.goal),
+            );
+          }
+        });
       }
     });
-
-    if (["costDirected", "aStar", "IDAstar"].includes(name)) {
-      it.each(["manhatten", "euclid"] as const)("finds the lowest-cost path (%s heuristic)", (heuristic) => {
-        for (let i = 0; i < 5; i++) {
-          const maze = generate(type, size);
-          const result = run(name, maze, heuristic);
-          expect(result.last.cost).toBe(dijkstra(maze, result.start).dist.get(result.goal));
-        }
-      });
-    }
-
-    if (name === "breadthFirst" || name === "iterativeDeepening") {
-      it("finds the path with the fewest steps", () => {
-        for (let i = 0; i < 5; i++) {
-          const maze = generate(type, size);
-          const result = run(name, maze);
-          expect(result.last.path.length - 1).toBe(dijkstra(maze, result.start).steps.get(result.goal));
-        }
-      });
-    }
-  });
-});
+  },
+);
 
 describe.each(allAlgos)("%s with the goal walled off", (name) => {
   it("gives up", () => {

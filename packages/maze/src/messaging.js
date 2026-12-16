@@ -4,14 +4,14 @@ export const getParent = () => {
   } else {
     return window.parent;
   }
-}
+};
 
 export const sendMessage = (message) => {
   const parent = getParent();
   const payload = JSON.stringify(message);
 
   if (parent) {
-    parent.postMessage(payload, '*');
+    parent.postMessage(payload, "*");
   }
 
   if (parent === window) {

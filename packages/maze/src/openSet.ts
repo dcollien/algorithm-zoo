@@ -103,8 +103,10 @@ export class OpenSet<T> {
       const left = 2 * i + 1;
       const right = left + 1;
       let best = i;
-      if (left < items.length && isBefore(items[left], items[best])) best = left;
-      if (right < items.length && isBefore(items[right], items[best])) best = right;
+      if (left < items.length && isBefore(items[left], items[best]))
+        best = left;
+      if (right < items.length && isBefore(items[right], items[best]))
+        best = right;
       if (best === i) break;
       [items[i], items[best]] = [items[best], items[i]];
       i = best;

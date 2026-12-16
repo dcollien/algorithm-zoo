@@ -1,18 +1,18 @@
-const requestAnimationFrame = window.requestAnimationFrame ||
+const requestAnimationFrame =
+  window.requestAnimationFrame ||
   window.webkitRequestAnimationFrame ||
   window.mozRequestAnimationFrame ||
   window.oRequestAnimationFrame ||
   window.msRequestAnimationFrame ||
-  (callback => window.setTimeout(callback, 1000 / 60))
-;
+  ((callback) => window.setTimeout(callback, 1000 / 60));
 
-const cancelAnimationFrame = window.cancelAnimationFrame ||
+const cancelAnimationFrame =
+  window.cancelAnimationFrame ||
   window.webkitCancelAnimationFrame ||
   window.mozCancelAnimationFrame ||
   window.oCancelAnimationFrame ||
   window.msCancelAnimationFrame ||
-  window.clearTimeout
-;
+  window.clearTimeout;
 
 export default class Game {
   constructor(canvas) {
@@ -20,9 +20,10 @@ export default class Game {
       throw new TypeError("Cannot construct an abstract class");
     }
 
-    if (typeof canvas === 'string') {
+    if (typeof canvas === "string") {
       this.canvas = document.getElementById(canvas);
-      if (!this.canvas) throw new Error(`Unable to find element with ID: ${canvas}`);
+      if (!this.canvas)
+        throw new Error(`Unable to find element with ID: ${canvas}`);
     } else {
       this.canvas = canvas;
     }

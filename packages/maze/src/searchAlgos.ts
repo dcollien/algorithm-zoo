@@ -50,7 +50,7 @@ export class NodeStore {
   // From the root to the given node
   pathToRoot(node: Node | null): Node[] {
     const path: Node[] = [];
-    for (let current = node; current !== null; ) {
+    for (let current = node; current !== null;) {
       path.unshift(current);
       current = this.nodes.get(current)?.parent ?? null;
     }
@@ -266,7 +266,11 @@ function* biSearch(
 }
 
 interface DepthFirstOptions {
-  show: (action: Action, node: Node | null, neighbours?: Neighbour[] | null) => SearchStep;
+  show: (
+    action: Action,
+    node: Node | null,
+    neighbours?: Neighbour[] | null,
+  ) => SearchStep;
   expandNode: ExpandNode;
   isGoal: IsGoal;
   closed: Set<Node>;
@@ -384,7 +388,14 @@ function* recursiveSearch(
     opts.closed.add(neighbour);
 
     const result: BoundedResult = {};
-    yield* recursiveSearch(neighbour, cost + weight, bound, visited, opts, result);
+    yield* recursiveSearch(
+      neighbour,
+      cost + weight,
+      bound,
+      visited,
+      opts,
+      result,
+    );
 
     if (result.goal) {
       returnVal.goal = true;
@@ -404,7 +415,11 @@ function* recursiveSearch(
 
 const depthFirstShow =
   (getNodes: () => NodeStore, closed: Set<Node>) =>
-  (action: Action, node: Node | null, neighbours: Neighbour[] | null = null): SearchStep => {
+  (
+    action: Action,
+    node: Node | null,
+    neighbours: Neighbour[] | null = null,
+  ): SearchStep => {
     const nodes = getNodes();
     return {
       action,
@@ -434,11 +449,21 @@ const algos = {
     yield* search(start, isGoal, expandNode, { useCost: true });
   },
 
-  *greedy(start: Node, isGoal: IsGoal, expandNode: ExpandNode, heuristic: Heuristic) {
+  *greedy(
+    start: Node,
+    isGoal: IsGoal,
+    expandNode: ExpandNode,
+    heuristic: Heuristic,
+  ) {
     yield* search(start, isGoal, expandNode, { useCost: false, heuristic });
   },
 
-  *aStar(start: Node, isGoal: IsGoal, expandNode: ExpandNode, heuristic: Heuristic) {
+  *aStar(
+    start: Node,
+    isGoal: IsGoal,
+    expandNode: ExpandNode,
+    heuristic: Heuristic,
+  ) {
     yield* search(start, isGoal, expandNode, { useCost: true, heuristic });
   },
 
@@ -493,7 +518,12 @@ const algos = {
     }
   },
 
-  *IDAstar(start: Node, isGoal: IsGoal, expandNode: ExpandNode, heuristic: Heuristic) {
+  *IDAstar(
+    start: Node,
+    isGoal: IsGoal,
+    expandNode: ExpandNode,
+    heuristic: Heuristic,
+  ) {
     let nodes = new NodeStore();
     const closed = new Set<Node>();
     const show = depthFirstShow(() => nodes, closed);

@@ -1,4 +1,3 @@
-
 const breadthFirst = `OPEN = Queue containing START
 CLOSED = empty Set
 while OPEN is not empty and the first item in OPEN is not the GOAL:
@@ -13,7 +12,6 @@ if first item in OPEN is the goal:
   return the path of parents back to the START
 else:
   return no goal found`;
-
 
 const depthFirst = `OPEN = Stack containing START
 CLOSED = empty Set
@@ -233,5 +231,5 @@ export default {
   IDAstar,
   iterativeDeepening,
   biCostDirected,
-  biAStar
+  biAStar,
 };

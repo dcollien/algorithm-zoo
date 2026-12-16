@@ -62,7 +62,7 @@ const generators: Record<string, MazeGenerator> = {
     let i: number, border: number, placementX: number, placementY: number;
 
     border = -1;
-    while ((width - offset * 2) > 0 && (height - offset * 2) > 0) {
+    while (width - offset * 2 > 0 && height - offset * 2 > 0) {
       i = offset;
       while (i < width - offset) {
         set(i, offset, 255);
@@ -113,7 +113,6 @@ const generators: Record<string, MazeGenerator> = {
         }
       }
 
-
       offset += 2;
     }
 
@@ -124,7 +123,11 @@ const generators: Record<string, MazeGenerator> = {
       // Each ring is a loop, so block it once to leave a single route
       // between any two cells. Block away from the doorways in and out.
       const get = (x: number, y: number) => maze[y * width + x] ?? 0;
-      for (let ring = 1; width - ring * 2 > 1 && height - ring * 2 > 1; ring += 2) {
+      for (
+        let ring = 1;
+        width - ring * 2 > 1 && height - ring * 2 > 1;
+        ring += 2
+      ) {
         const right = width - ring - 1;
         const bottom = height - ring - 1;
         const candidates: [number, number][] = [];
@@ -145,7 +148,8 @@ const generators: Record<string, MazeGenerator> = {
             [x, y - 1],
           ].filter(([nx, ny]) => !isOnRing(nx, ny));
           return (
-            get(x, y) > 0 && offRingNeighbours.every(([nx, ny]) => get(nx, ny) === 0)
+            get(x, y) > 0 &&
+            offRingNeighbours.every(([nx, ny]) => get(nx, ny) === 0)
           );
         });
         const [x, y] = blockable[getRandomInt(0, blockable.length)];
@@ -166,7 +170,9 @@ const generators: Record<string, MazeGenerator> = {
 
     const moves: number[] = [];
 
-    let possibleDirections: string, direction: "N" | "S" | "W" | "E", back: number;
+    let possibleDirections: string,
+      direction: "N" | "S" | "W" | "E",
+      back: number;
 
     let shade = 255;
     let x = 1;
@@ -195,7 +201,7 @@ const generators: Record<string, MazeGenerator> = {
         set(x + 2, y, shade);
         set(x + 1, y, shade);
         x += 2;
-      }
+      },
     };
 
     set(x, y, shade);
@@ -206,16 +212,16 @@ const generators: Record<string, MazeGenerator> = {
       }
       possibleDirections = "";
 
-      if (y+2 > 0 && y + 2 < height - 1 && get(x, y + 2) === 0){
+      if (y + 2 > 0 && y + 2 < height - 1 && get(x, y + 2) === 0) {
         possibleDirections += "S";
       }
-      if (y-2 > 0 && y - 2 < height - 1 && get(x, y - 2) === 0){
+      if (y - 2 > 0 && y - 2 < height - 1 && get(x, y - 2) === 0) {
         possibleDirections += "N";
       }
-      if (x-2 > 0 && x - 2 < width - 1 && get(x - 2, y) === 0){
+      if (x - 2 > 0 && x - 2 < width - 1 && get(x - 2, y) === 0) {
         possibleDirections += "W";
       }
-      if (x+2 > 0 && x + 2 < width - 1 && get(x + 2, y) === 0){
+      if (x + 2 > 0 && x + 2 < width - 1 && get(x + 2, y) === 0) {
         possibleDirections += "E";
       }
 
@@ -235,7 +241,7 @@ const generators: Record<string, MazeGenerator> = {
     if (isGraph) {
       for (let i = 0; i < maze.length; ++i) {
         y = Math.floor(i / width);
-        x = (i % width);
+        x = i % width;
         const isBorder =
           x === 0 || x === width - 1 || y === 0 || y === height - 1;
         if (!isBorder && Math.random() * 100 < 10) {
@@ -248,12 +254,11 @@ const generators: Record<string, MazeGenerator> = {
       }
     }
 
-
     set(1, 1, START);
     set(width - 2, height - 2, GOAL);
 
     return maze;
-  }
+  },
 };
 
 export default generators;

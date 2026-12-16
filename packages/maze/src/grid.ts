@@ -80,5 +80,12 @@ export const createGrid = (maze: number[], width: number, height: number) => {
   const find = (shade: number) =>
     maze.flatMap((value, index) => (value === shade ? [index] : []));
 
-  return { toIndex, fromIndex, neighbours, reverseNeighbours, heuristics, find };
+  return {
+    toIndex,
+    fromIndex,
+    neighbours,
+    reverseNeighbours,
+    heuristics,
+    find,
+  };
 };
