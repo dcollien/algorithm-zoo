@@ -1,27 +1,36 @@
-function getRandomInt(min, max) {
+function getRandomInt(min: number, max: number) {
   min = Math.ceil(min);
   max = Math.floor(max);
   return Math.floor(Math.random() * (max - min)) + min;
 }
 
-export default {
-  empty(width, height, isGraph, isWeighted) {
+import { GOAL, START } from "./grid";
+
+export type MazeGenerator = (
+  width: number,
+  height: number,
+  isGraph: boolean,
+  isWeighted: boolean,
+) => number[];
+
+const generators: Record<string, MazeGenerator> = {
+  empty(width, height) {
     const maze = Array(width * height).fill(255);
 
-    const set = (x, y, val) => {
+    const set = (x: number, y: number, val: number) => {
       maze[y * width + x] = val;
     };
 
-    set(1, 1, -1);
-    set(width-2, height-2, -2);
+    set(1, 1, START);
+    set(width - 2, height - 2, GOAL);
 
     return maze;
   },
 
-  alternating(width, height, isGraph, isWeighted) {
+  alternating(width, height) {
     const maze = Array(width * height).fill(255);
 
-    const set = (x, y, val) => {
+    const set = (x: number, y: number, val: number) => {
       maze[y * width + x] = val;
     };
 
@@ -33,8 +42,8 @@ export default {
       }
     }
 
-    set(Math.floor(width/2), Math.floor(height/2), -1);
-    set(width-2, height-2, -2);
+    set(Math.floor(width / 2), Math.floor(height / 2), START);
+    set(width - 2, height - 2, GOAL);
 
     return maze;
   },
@@ -42,8 +51,7 @@ export default {
   circle(width, height, isGraph, isWeighted) {
     const maze = Array(width * height).fill(0);
 
-    const get = (x, y) => maze[y * width + x];
-    const set = (x, y, val) => {
+    const set = (x: number, y: number, val: number) => {
       maze[y * width + x] = val;
     };
 
@@ -51,7 +59,7 @@ export default {
 
     let shade = 255;
     let offset = 1;
-    let i, border, placementX, placementY;
+    let i: number, border: number, placementX: number, placementY: number;
 
     border = -1;
     while ((width - offset * 2) > 0 && (height - offset * 2) > 0) {
@@ -109,8 +117,41 @@ export default {
       offset += 2;
     }
 
-    set(1, 1, -1);
-    set(Math.floor(width/2), Math.floor(height/2), -2)
+    set(1, 1, START);
+    set(Math.floor(width / 2), Math.floor(height / 2), GOAL);
+
+    if (!isGraph) {
+      // Each ring is a loop, so block it once to leave a single route
+      // between any two cells. Block away from the doorways in and out.
+      const get = (x: number, y: number) => maze[y * width + x] ?? 0;
+      for (let ring = 1; width - ring * 2 > 1 && height - ring * 2 > 1; ring += 2) {
+        const right = width - ring - 1;
+        const bottom = height - ring - 1;
+        const candidates: [number, number][] = [];
+        for (let x = ring; x <= right; x++) {
+          candidates.push([x, ring], [x, bottom]);
+        }
+        for (let y = ring + 1; y < bottom; y++) {
+          candidates.push([ring, y], [right, y]);
+        }
+        const blockable = candidates.filter(([x, y]) => {
+          const isOnRing = (nx: number, ny: number) =>
+            (nx >= ring && nx <= right && (ny === ring || ny === bottom)) ||
+            (ny >= ring && ny <= bottom && (nx === ring || nx === right));
+          const offRingNeighbours = [
+            [x + 1, y],
+            [x - 1, y],
+            [x, y + 1],
+            [x, y - 1],
+          ].filter(([nx, ny]) => !isOnRing(nx, ny));
+          return (
+            get(x, y) > 0 && offRingNeighbours.every(([nx, ny]) => get(nx, ny) === 0)
+          );
+        });
+        const [x, y] = blockable[getRandomInt(0, blockable.length)];
+        set(x, y, 0);
+      }
+    }
 
     return maze;
   },
@@ -118,14 +159,14 @@ export default {
   path(width, height, isGraph, isWeighted) {
     const maze = Array(width * height).fill(0);
 
-    const get = (x, y) => maze[y * width + x];
-    const set = (x, y, val) => {
+    const get = (x: number, y: number) => maze[y * width + x];
+    const set = (x: number, y: number, val: number) => {
       maze[y * width + x] = val;
     };
 
-    const moves = [];
+    const moves: number[] = [];
 
-    let possibleDirections, x2, y2, direction, back;
+    let possibleDirections: string, direction: "N" | "S" | "W" | "E", back: number;
 
     let shade = 255;
     let x = 1;
@@ -179,11 +220,13 @@ export default {
       }
 
       if (possibleDirections) {
-        direction = possibleDirections[getRandomInt(0, possibleDirections.length)];
+        direction = possibleDirections[
+          getRandomInt(0, possibleDirections.length)
+        ] as typeof direction;
         actions[direction]();
         moves.push(x + y * width);
       } else {
-        back = moves.pop();
+        back = moves.pop()!;
         y = Math.floor(back / width);
         x = back % width;
       }
@@ -193,9 +236,9 @@ export default {
       for (let i = 0; i < maze.length; ++i) {
         y = Math.floor(i / width);
         x = (i % width);
-        if (x === 0 || x === width - 1 || y === 0 || y === height - 1) {
-
-        } else if (Math.random() * 100 < 10) {
+        const isBorder =
+          x === 0 || x === width - 1 || y === 0 || y === height - 1;
+        if (!isBorder && Math.random() * 100 < 10) {
           if (isWeighted) {
             maze[i] = getRandomInt(200, 255);
           } else {
@@ -206,9 +249,11 @@ export default {
     }
 
 
-    set(1, 1, -1);
-    set(width-2, height-2, -2);
+    set(1, 1, START);
+    set(width - 2, height - 2, GOAL);
 
     return maze;
   }
 };
+
+export default generators;

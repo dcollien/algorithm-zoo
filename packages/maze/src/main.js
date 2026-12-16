@@ -1,9 +1,14 @@
+import './vendor/foundation-flex.min.css';
+import 'foundation-icons/foundation-icons.css';
+import 'sweetalert/dist/sweetalert.css';
+import swal from 'sweetalert/dist/sweetalert.min.js';
+
 import Maze from './maze.js';
-import searchTypes from './searchAlgos.js';
-import mazeTypes from './mazeGen.js';
+import searchTypes from './searchAlgos';
+import mazeTypes from './mazeGen';
 import searchCode from './searchCode.js';
 
-import { compressUrlData, decompressUrlData } from './data.js';
+import { compressUrlData, decompressUrlData, isCompressionSupported } from './data.js';
 import { sendMessage, getParent } from './messaging.js';
 
 const size = 79;
@@ -15,22 +20,11 @@ let currentTool = 'small';
 let currentColor = 'color-empty';
 let isDragging = false;
 
-const relMouseCoords = (currentElement, event) => {
-  var totalOffsetX = 0;
-  var totalOffsetY = 0;
-  var canvasX = 0;
-  var canvasY = 0;
-
-  do {
-    totalOffsetX += currentElement.offsetLeft - currentElement.scrollLeft;
-    totalOffsetY += currentElement.offsetTop - currentElement.scrollTop;
-  } while (currentElement = currentElement.offsetParent);
-
-  canvasX = event.pageX - totalOffsetX;
-  canvasY = event.pageY - totalOffsetY;
-
-  return { x: canvasX, y: canvasY }
-}
+// Pointer position in CSS pixels from the element's top-left corner
+const relMouseCoords = (element, event) => {
+  const rect = element.getBoundingClientRect();
+  return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+};
 
 const onToolChange = () => {
   const largeTool = document.getElementById('tool-large');
@@ -337,8 +331,9 @@ const init = (appId, appSetup, exhibit, isSetupMode) => {
   }
   document.getElementById('color-select').onclick = selectColor;
   window.addEventListener("keydown", (event) => {
-    const keyCode = ('which' in event) ? event.which : event.keyCode;
-    const index = keyCode - 49;
+    if (event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement) return;
+    if (!/^[0-9]$/.test(event.key)) return;
+    const index = Number(event.key) - 1;
     const colorSelections = [
       'color-empty',
       'color-weight1',
@@ -363,6 +358,7 @@ const init = (appId, appSetup, exhibit, isSetupMode) => {
     onToolChange();
   });
 
+  let lastDrawPosition = null;
   const draw = (event) => {
     const colors = {
       'color-goal': -2,
@@ -377,22 +373,36 @@ const init = (appId, appSetup, exhibit, isSetupMode) => {
     };
     const { x, y } = relMouseCoords(canvas, event);
     if (mazeRenderer) {
-      mazeRenderer.drawTool(currentTool, colors[currentColor], x, y);
+      // Fill in between pointer events, so quick strokes don't leave gaps
+      const from = lastDrawPosition ?? { x, y };
+      const steps = Math.max(1, Math.ceil(Math.hypot(x - from.x, y - from.y) / 2));
+      for (let i = 1; i <= steps; i++) {
+        mazeRenderer.drawTool(
+          currentTool,
+          colors[currentColor],
+          from.x + ((x - from.x) * i) / steps,
+          from.y + ((y - from.y) * i) / steps,
+        );
+      }
+      lastDrawPosition = { x, y };
     }
   };
 
-  canvas.onclick = draw;
-  canvas.onmousedown = () => {
+  // Pointer events cover mouse, touch and pen
+  canvas.onpointerdown = (event) => {
     isDragging = true;
+    lastDrawPosition = null;
+    canvas.setPointerCapture(event.pointerId);
+    draw(event);
   };
-  window.onmouseup = () => {
-    isDragging = false;
-  };
-  canvas.onmousemove = (event) => {
+  canvas.onpointermove = (event) => {
     if (isDragging) {
       draw(event);
     }
-  }
+  };
+  canvas.onpointerup = canvas.onpointercancel = () => {
+    isDragging = false;
+  };
 
   generateMaze();
   onToolChange();
@@ -405,8 +415,12 @@ const init = (appId, appSetup, exhibit, isSetupMode) => {
 
     if (!document.location.search.endsWith('&tab')) {
       const links = document.getElementById('externalLinks');
+      const link = document.createElement('a');
+      link.href = `${document.location.href}&tab`;
+      link.target = '_blank';
+      link.textContent = 'Open in new tab';
+      links.replaceChildren(link);
       links.style.display = '';
-      links.innerHTML = `<a href="${document.location.href}&tab" target="_blank">Open in new tab</a>`;
     }
   } else if (isSetupMode) {
     const setupContainer = document.getElementById('setup');
@@ -427,6 +441,7 @@ const init = (appId, appSetup, exhibit, isSetupMode) => {
     if (appSetup && appSetup.hiddenAlgos) {
       appSetup.hiddenAlgos.forEach((algoId) => {
         const element = document.getElementById(`check-${algoId}`);
+        if (!element) return;
         element.checked = false;
         algos[element.value] = false;
       });
@@ -456,14 +471,19 @@ const init = (appId, appSetup, exhibit, isSetupMode) => {
     });
   } else {
     // Activate the share button
-    document.getElementById('share-button').onclick = () => {
+    const shareButton = document.getElementById('share-button');
+    if (!isCompressionSupported()) {
+      shareButton.style.display = 'none';
+    }
+    shareButton.onclick = async () => {
       const postData = mazeRenderer.getMaze();
       const thumbnail = mazeRenderer.getImageDataUrl();
       postData.setup = appSetup;
 
-      document.getElementById('share-button').dataset.loading = 'true';
+      shareButton.dataset.loading = 'true';
 
-      compressUrlData(postData).then((encodedData) => {
+      try {
+        const encodedData = await compressUrlData(postData);
         const url = window.location.href.split('?')[0] + '?' + encodedData;
 
         const attachment = {
@@ -479,16 +499,19 @@ const init = (appId, appSetup, exhibit, isSetupMode) => {
         }
 
         sendMessage(attachment);
-      });
-
-      document.getElementById('share-button').dataset.loading = 'false';
+      } catch (err) {
+        console.error(err);
+        swal("Unable to share", "This maze couldn't be saved to a link.", "error");
+      } finally {
+        shareButton.dataset.loading = 'false';
+      }
     };
   }
 
   // Only display algorithms we need
   if (appSetup && appSetup.hiddenAlgos) {
     appSetup.hiddenAlgos.forEach((algoId) => {
-      algoSelection.removeChild(document.getElementById(algoId));
+      document.getElementById(algoId)?.remove();
     });
   }
   algoSelection.onchange();
@@ -509,15 +532,35 @@ const queryString = window.location.search.substring(1).split('&')[0];
 const isSetupMode = queryString === 'setup';
 let isInited = false;
 
+const parseMessage = (data) => {
+  if (typeof data !== 'string') return data;
+  try {
+    return JSON.parse(data);
+  } catch {
+    return null;
+  }
+};
+
 if (!isSetupMode && queryString) {
-  decompressUrlData(queryString).then((queryData) => {
-    init('exhibit', queryData.setup, queryData);
-  });
+  decompressUrlData(queryString)
+    .then((queryData) => {
+      if (!Array.isArray(queryData?.maze) || queryData.maze.length !== size * size) {
+        throw new Error('No maze in link');
+      }
+      init('exhibit', queryData.setup, queryData);
+    })
+    .catch((err) => {
+      console.error(err);
+      init('test', null, null, false);
+      swal("Unable to open this maze", "The link may be incomplete or out of date. Showing a new maze instead.", "error");
+    });
 } else {
   window.addEventListener('message', (event) => {
-    const data = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
+    // Only the window that embedded or opened this one may set it up
+    if (event.source !== getParent()) return;
+    const data = parseMessage(event.data);
 
-    if (data.action === 'init' && !isInited) {
+    if (data?.action === 'init' && !isInited) {
       isInited = true;
       init(data.id, data.setup, null, isSetupMode);
     }

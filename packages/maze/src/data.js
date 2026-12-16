@@ -1,3 +1,6 @@
+export const isCompressionSupported = () =>
+  typeof CompressionStream !== 'undefined' && typeof DecompressionStream !== 'undefined';
+
 export function b64decode(str) {
   const binary_string = window.atob(str);
   const len = binary_string.length;

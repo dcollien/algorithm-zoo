@@ -1,34 +1,6 @@
+import swal from 'sweetalert/dist/sweetalert.min.js';
 import Game from './game.js';
-
-const START = -1;
-const GOAL  = -2;
-
-const dataUrlToBlob = (dataURL, filename) => {
-    var BASE64_MARKER = ';base64,';
-    if (dataURL.indexOf(BASE64_MARKER) == -1) {
-      var parts = dataURL.split(',');
-      var contentType = parts[0].split(':')[1];
-      var raw = decodeURIComponent(parts[1]);
-
-      return new Blob([raw], {type: contentType});
-    }
-
-    var parts = dataURL.split(BASE64_MARKER);
-    var contentType = parts[0].split(':')[1];
-    var raw = atob(parts[1]);
-    var rawLength = raw.length;
-
-    var uInt8Array = new Uint8Array(rawLength);
-
-    for (var i = 0; i < rawLength; ++i) {
-      uInt8Array[i] = raw.charCodeAt(i);
-    }
-
-    var blob = new Blob([uInt8Array], {type: contentType});
-    blob.name = filename;
-
-    return blob;
-};
+import { createGrid, START, GOAL } from './grid';
 
 export default class Maze extends Game {
   constructor(canvas, data, width, height, gridSize=8, onStop=null, onStep=null) {
@@ -50,7 +22,6 @@ export default class Maze extends Game {
     this.onStep = onStep;
     this.yieldsPerStep = 5;
     this.canvas = canvas;
-    this.scale = 1;
 
     window.onresize = () => {
       const aspect = canvas.height / canvas.width;
@@ -61,7 +32,6 @@ export default class Maze extends Game {
         canvas.style.height = canvas.height + 'px';
         canvas.style.width  = canvas.width + 'px';
       }
-      this.scale = canvas.width/canvas.offsetWidth;
 
       const newHeight = document.getElementById('info-panel').offsetHeight;
 
@@ -87,12 +57,13 @@ export default class Maze extends Game {
     return y * this.mazeWidth + x;
   }
 
+  // x, y are in CSS pixels from the canvas's top-left corner
   drawTool(tool, color, x, y) {
-    x = Math.floor(x * this.scale / this.gridSize);
-    y = Math.floor(y * this.scale / this.gridSize);
+    const scale = this.canvas.width / this.canvas.getBoundingClientRect().width;
+    x = Math.floor(x * scale / this.gridSize);
+    y = Math.floor(y * scale / this.gridSize);
 
-    const index = this.toIndex(x, y);
-    const indices = [index];
+    const indices = [this.toIndex(x, y)];
     if (tool === 'large' && color >= 0) {
       indices.push(this.toIndex(x+1, y));
       indices.push(this.toIndex(x, y+1));
@@ -108,36 +79,13 @@ export default class Maze extends Game {
     }
 
     for (let squareIndex of indices) {
-      this.mazeData[squareIndex] = color;
+      if (squareIndex !== null) {
+        this.mazeData[squareIndex] = color;
+      }
     }
 
     this.resetSearch();
     this.hasChangedSinceDraw = true;
-  }
-
-  getWeight(index) {
-    if (index === null) return null;
-    if (0 <= index && index < this.mazeData.length && this.mazeData[index] !== 0) {
-      const shade = this.mazeData[index];
-      if (shade < 0) return 0;
-      if (shade < 96) {
-        return 7;
-      } else if (shade < 128){
-        return 6;
-      } else if (shade < 160) {
-        return 5;
-      } else if (shade < 192) {
-        return 4;
-      } else if (shade < 224) {
-        return 3;
-      } else if (shade < 254) {
-        return 2;
-      } else {
-        return 1;
-      }
-    } else {
-      return null;
-    }
   }
 
   setSearchStrategy(search, heuristic='manhatten', bidirectional=false) {
@@ -158,37 +106,15 @@ export default class Maze extends Game {
     }
 
     const isGoal = (node) => goals.has(node);
+    const grid = createGrid(this.mazeData, this.mazeWidth, this.mazeHeight);
 
-    const expandNode = (node) => {
+    const requireStart = () => {
       if (start === null) {
         throw {
           title: "No Starting Location",
           message: "This search needs a place to start."
         };
       }
-      if (this.bidirectional) {
-        goalChecks();
-      }
-
-      const {x, y} = this.fromIndex(node);
-
-      const candidates = [
-        this.toIndex(x + 1, y),
-        this.toIndex(x - 1, y),
-        this.toIndex(x, y + 1),
-        this.toIndex(x, y - 1),
-      ];
-
-      const weightedCandidates = candidates.map((index) => {
-        return {
-          node: index,
-          weight: this.getWeight(index)
-        }
-      });
-
-      const filteredCandidates = weightedCandidates.filter((nodeData) => nodeData.weight !== null);
-
-      return filteredCandidates;
     };
 
     const goalChecks = () => {
@@ -206,39 +132,25 @@ export default class Maze extends Game {
       }
     };
 
-    const hFns = {
-      manhatten: (node, goal) => {
-        const {x, y} = this.fromIndex(node);
-        const {x: gx, y: gy} = this.fromIndex(goal);
-        return Math.abs(gx - x) + Math.abs(gy - y);
-      },
-      euclid: (node, goal) => {
-        const {x, y} = this.fromIndex(node);
-        const {x: gx, y: gy} = this.fromIndex(goal);
-        const dx = (gx - x);
-        const dy = (gy - y);
+    const expandNode = (node) => {
+      requireStart();
+      if (bidirectional) goalChecks();
+      return grid.neighbours(node);
+    };
 
-        return Math.sqrt(dx*dx + dy*dy);
-      }
+    const expandNodeReverse = (node) => {
+      requireStart();
+      goalChecks();
+      return grid.reverseNeighbours(node);
     };
 
     const goal = Array.from(goals)[0];
+    const toGoal = goal === undefined ? null : grid.heuristics[heuristic](goal);
+    const toStart = start === null ? null : grid.heuristics[heuristic](start);
 
-    const heuristics = {
-      manhatten: (node) => {
-        goalChecks();
-        return hFns.manhatten(node, goal);
-      },
-
-      euclid: (node) => {
-        goalChecks();
-        return hFns.euclid(node, goal);
-      }
-    };
-
-    const reverseHeuristics = {
-      manhatten: (node) => hFns.manhatten(node, start),
-      euclid: (node) => hFns.euclid(node, start)
+    const heuristicToGoal = (node) => {
+      goalChecks();
+      return toGoal(node);
     };
 
     this.heuristic = heuristic;
@@ -246,9 +158,9 @@ export default class Maze extends Game {
     this.bidirectional = bidirectional;
 
     if (bidirectional) {
-      this.search = this.strategy(start, goal, expandNode, heuristics[heuristic], reverseHeuristics[heuristic]);
+      this.search = this.strategy(start, goal, expandNode, expandNodeReverse, heuristicToGoal, toStart);
     } else {
-      this.search = this.strategy(start, isGoal, expandNode, heuristics[heuristic]);
+      this.search = this.strategy(start, isGoal, expandNode, heuristicToGoal);
     }
   }
 
@@ -272,7 +184,12 @@ export default class Maze extends Game {
           }
         }
       } catch (err) {
-        swal(err.title, err.message, "error");
+        if (err instanceof Error) {
+          console.error(err);
+          swal("Something went wrong", err.message, "error");
+        } else {
+          swal(err.title, err.message, "error");
+        }
         if (this.onStop) this.onStop();
         this.isSearching = false;
         this.resetSearch();
@@ -334,10 +251,6 @@ export default class Maze extends Game {
     };
   }
 
-  getImageBlob() {
-    return dataUrlToBlob(this.canvas.toDataURL(), 'maze.png');
-  }
-  
   getImageDataUrl() {
     return this.canvas.toDataURL();
   }
@@ -345,7 +258,7 @@ export default class Maze extends Game {
   *gridIterator() {
     for (let y = 0; y !== this.mazeHeight; ++y) {
       for (let x = 0; x !== this.mazeWidth; ++x) {
-        yield [x, y, y * this.mazeHeight + x];
+        yield [x, y, y * this.mazeWidth + x];
       }
     }
   }
@@ -383,7 +296,6 @@ export default class Maze extends Game {
         for ([x, y, i] of this.gridIterator()) {
           if (neighbours.has(i)) {
             const {x: currX, y: currY} = this.fromIndex(current);
-            const rectScale = 0.8;
             this.graphics.strokeStyle = 'rgb(150, 0, 150)';
             this.graphics.fillStyle = 'rgb(150, 0, 150)';
             this.graphics.lineWidth = 2;
@@ -446,7 +358,7 @@ export default class Maze extends Game {
         let prevY = null;
         for (let node of Array.from(this.stateData.path)) {
           const {x: nodeX, y: nodeY} = this.fromIndex(node);
-          if (prevX) {
+          if (prevX !== null) {
             this.graphics.beginPath();
             this.graphics.lineWidth = 1;
             this.graphics.moveTo(nodeX * this.gridSize + this.gridSize/2, nodeY * this.gridSize + this.gridSize/2);

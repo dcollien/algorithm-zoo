@@ -31,6 +31,7 @@ export default class Game {
     this.frameRequest = null;
   }
 
+  // eslint-disable-next-line no-unused-vars
   update(dt) {
     throw new TypeError("Not Implemented: update method is required");
   }
