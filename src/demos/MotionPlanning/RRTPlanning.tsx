@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useCallback } from "react";
+import { useMemo, useRef, useState } from "react";
+import type React from "react";
 
 import { css } from "@emotion/css";
 
@@ -7,7 +8,7 @@ import { Floorplan } from "../../components/Floorplan/Floorplan";
 import type { IExampleMotionPlan } from "./MotionPlanningDemo";
 import type {
   IStepResult,
-  IRRTStarOptions,
+  PlanGenerator,
 } from "../../algorithms/SpaceFilling/RRT";
 import {
   findTreePath,
@@ -22,10 +23,10 @@ import {
   holonomic2dConfig,
   dubins2dConfig,
 } from "../../algorithms/SpaceFilling/rrtConfigs";
-import type { VectLike } from "../../utils/vector";
 import { v } from "../../utils/vector";
 import type { PixelColor } from "../../utils/imageData";
 import { StepPlayer } from "../../components/StepPlayer/StepPlayer";
+import { usePlayer } from "../../hooks/usePlayer";
 import { toolbarContainer } from "../../styles/toolbar";
 import { flowchart as RrtFlowchart } from "../../algorithms/SpaceFilling/rrtFlowchart";
 import { flowchart as RrtStarFlowchart } from "../../algorithms/SpaceFilling/rrtStarFlowchart";
@@ -71,12 +72,6 @@ interface IRRTPlanningProps {
   maxIterations: number;
   neighbourhoodRadius?: number;
 }
-
-const isRotational = (
-  configuration: any,
-): configuration is RotationalAgentState => {
-  return configuration.angle !== undefined;
-};
 
 const isEmpty = (color: PixelColor) =>
   color.r !== 0 || color.g !== 0 || color.b !== 0;
@@ -126,11 +121,7 @@ const renderStep = (
         ctx.strokeStyle = "#ff0000";
 
         ctx.beginPath();
-        if (
-          turnRadius !== undefined &&
-          isRotational(planStep.nearestNode) &&
-          isRotational(planStep.randomNode)
-        ) {
+        if (turnRadius !== undefined) {
           const path = dubinsShortestPath(
             planStep.nearestNode,
             planStep.randomNode,
@@ -151,7 +142,7 @@ const renderStep = (
       }
 
       nodes.forEach((node) => {
-        const edges = planStep.edges.get(node as any);
+        const edges = planStep.edges.get(node);
 
         if (edges) {
           edges.forEach((edge) => {
@@ -300,34 +291,105 @@ const configureRRT = (config: IAlgorithmParameters) => {
   }
 };
 
-export const RRTPlanning: React.FC<IRRTPlanningProps> = ({
+const isFinished = (step: IStepResult<RotationalAgentState> | null) =>
+  step?.status === Status.GoalFound || step?.status === Status.Fail;
+
+// Remount (e.g. with a `key`) to plan in a different example.
+export const RRTPlanning = ({
   example,
   maxExplorationDistance,
   maxIterations,
   neighbourhoodRadius,
   children,
-}) => {
-  const [speed, setSpeed] = useState(0);
-  const [playInterval, setPlayInterval] = useState<number | undefined>();
-  const [isPlaying, setIsPlaying] = useState(false);
+}: IRRTPlanningProps) => {
   const [planStep, setPlanStep] =
     useState<IStepResult<RotationalAgentState> | null>(null);
-  const [canStep, setCanStep] = useState<boolean>(true);
   const [path, setPath] = useState<PathNode<RotationalAgentState>[] | null>(
     null,
   );
-
   const [start, setStart] = useState<RotationalAgentState>(() => ({
     ...example.initialAgent.position,
     angle: example.initialAgent.angle,
   }));
-
   const [goal, setGoal] = useState<RotationalAgentState | null>(null);
-  const [rrtConfig, setRrtConfig] =
-    useState<IRRTStarOptions<RotationalAgentState> | null>(null);
-  const [rrtPlanner, setRrtPlanner] =
-    useState<RRT<RotationalAgentState> | null>(null);
   const [floorplanImage, setFloorplanImage] = useState<ImageData | null>(null);
+  // The run in progress, and the planner it belongs to
+  const run = useRef<{
+    planner: RRT<RotationalAgentState>;
+    generator: PlanGenerator<RotationalAgentState>;
+  } | null>(null);
+
+  const planner = useMemo(() => {
+    if (floorplanImage === null || goal === null) return null;
+    const config = configureRRT({
+      floorplanImage,
+      goal,
+      agentRadius: example.initialAgent.radius,
+      isEmpty,
+      maxExplorationDistance,
+      maxIterations,
+      turnRadius: example.turnRadius,
+      goalBias: example.goalBias,
+      neighbourhoodRadius,
+    });
+    return example.algorithm === "RRT" ? new RRT(config) : new RRTStar(config);
+  }, [
+    example.algorithm,
+    example.turnRadius,
+    example.goalBias,
+    example.initialAgent.radius,
+    maxIterations,
+    floorplanImage,
+    goal,
+    neighbourhoodRadius,
+    maxExplorationDistance,
+  ]);
+
+  // Changing the planner's settings mid-run starts the run again
+  const [plannerForRun, setPlannerForRun] = useState(planner);
+  if (planner !== plannerForRun) {
+    setPlannerForRun(planner);
+    setPlanStep(null);
+    setPath(null);
+  }
+
+  const hasStarted = planStep !== null;
+  const canStep = planner !== null && !isFinished(planStep);
+
+  const onStep = () => {
+    if (!planner) return;
+    if (run.current?.planner !== planner) {
+      run.current = {
+        planner,
+        generator: planner.generatePlan(
+          example.turnRadius !== undefined ? start : { ...start, angle: 0 }, // ignore angle for holonomic motion
+        ),
+      };
+    }
+
+    const next = run.current.generator.next();
+    if (next.done) {
+      const { nodes, edges, status } = next.value;
+      if (status === Status.GoalFound) {
+        setPath(findTreePath(edges, nodes[nodes.length - 1]));
+      }
+    }
+    setPlanStep(next.value);
+  };
+
+  const player = usePlayer({
+    onStep,
+    canStep,
+    slowInterval: 500,
+    fastInterval: 10,
+  });
+
+  const onReset = () => {
+    player.stop();
+    run.current = null;
+    setPlanStep(null);
+    setPath(null);
+  };
 
   const renderOverlay = (ctx: CanvasRenderingContext2D) => {
     renderStep(
@@ -342,106 +404,8 @@ export const RRTPlanning: React.FC<IRRTPlanningProps> = ({
     }
   };
 
-  const onUpdate = (_dt: number) => {};
-
-  const onFloorplanChange = (floorplan: ImageData) => {
-    setFloorplanImage(floorplan);
-  };
-
-  useEffect(() => {
-    if (floorplanImage === null || goal === null) return;
-
-    setRrtConfig(
-      configureRRT({
-        floorplanImage,
-        goal,
-        agentRadius: example.initialAgent.radius,
-        isEmpty,
-        maxExplorationDistance,
-        maxIterations,
-        turnRadius: example.turnRadius,
-        goalBias: example.goalBias,
-        neighbourhoodRadius,
-      }),
-    );
-  }, [
-    example.turnRadius,
-    example.goalBias,
-    example.initialAgent.radius,
-    maxIterations,
-    floorplanImage,
-    goal,
-    neighbourhoodRadius,
-    maxExplorationDistance,
-  ]);
-
-  useEffect(() => {
-    if (rrtConfig !== null) {
-      if (example.algorithm === "RRT") {
-        setRrtPlanner(new RRT(rrtConfig));
-      } else {
-        setRrtPlanner(new RRTStar(rrtConfig));
-      }
-    }
-  }, [rrtConfig, example.algorithm]);
-
-  const getGenerator = useCallback(() => {
-    if (rrtPlanner?.generator) {
-      return rrtPlanner.generator;
-    } else if (rrtPlanner) {
-      if (example.turnRadius !== undefined) {
-        const initialState = start as RotationalAgentState;
-        return rrtPlanner.generatePlan(initialState);
-      } else {
-        const initialState = start as VectLike;
-        return rrtPlanner.generatePlan({
-          ...initialState,
-          angle: 0, // ignore angle for holonomic configuration
-        });
-      }
-    } else {
-      return null;
-    }
-  }, [rrtPlanner, start, example.turnRadius]);
-
-  const onStop = useCallback(() => {
-    setIsPlaying(false);
-    setPlayInterval((playInterval) => {
-      window.clearInterval(playInterval);
-      return undefined;
-    });
-  }, []);
-
-  useEffect(() => {
-    if (!canStep && isPlaying) {
-      onStop();
-    }
-    return () => {
-      window.clearInterval(playInterval);
-    };
-  }, [canStep, isPlaying, onStop, playInterval]);
-
-  const onReset = useCallback(() => {
-    onStop();
-
-    setRrtPlanner((rrtPlanner) => {
-      if (rrtPlanner) {
-        rrtPlanner.generator = undefined;
-      }
-      return rrtPlanner;
-    });
-
-    setPlanStep(null);
-    setCanStep(true);
-    setPath(null);
-  }, [onStop]);
-
-  useEffect(() => {
-    onReset();
-  }, [example, onReset]);
-
   const handleClick = (position: { x: number; y: number }) => {
-    if (!rrtPlanner?.generator) {
+    if (!hasStarted) {
       setGoal({
         x: Math.floor(position.x),
         y: Math.floor(position.y),
@@ -456,7 +420,7 @@ export const RRTPlanning: React.FC<IRRTPlanningProps> = ({
     x2: number;
     y2: number;
   }) => {
-    if (!rrtPlanner?.generator) {
+    if (!hasStarted) {
       setGoal({
         x: Math.floor(drag.x1),
         y: Math.floor(drag.y1),
@@ -474,70 +438,12 @@ export const RRTPlanning: React.FC<IRRTPlanningProps> = ({
     });
   };
 
-  const onStep = useCallback(() => {
-    const generator = getGenerator();
-
-    if (generator) {
-      const next = generator.next();
-      if (next.done) {
-        setCanStep(false);
-        setIsPlaying(false);
-
-        const { nodes, edges, status } = next.value;
-        if (goal && status === Status.GoalFound) {
-          setPath(findTreePath(edges, nodes[nodes.length - 1]));
-        }
-      }
-      setPlanStep(next.value);
-    }
-  }, [getGenerator, goal]);
-
-  const onPlay = () => {
-    if (canStep) {
-      setIsPlaying(true);
-      startPlay();
-    }
-  };
-
-  useEffect(() => {
-    if (!canStep && isPlaying) {
-      onStop();
-    }
-    return () => {
-      window.clearInterval(playInterval);
-    };
-  }, [canStep, isPlaying, onStop, playInterval]);
-
-  const startPlay = useCallback(() => {
-    setPlayInterval((playInterval) => {
-      if (playInterval !== undefined) {
-        window.clearInterval(playInterval);
-      }
-      return window.setInterval(
-        () => {
-          onStep();
-        },
-        speed === 0 ? 500 : 10,
-      );
-    });
-  }, [onStep, speed]);
-
-  const onSpeedToggle = () => {
-    setSpeed(1 - speed);
-  };
-
-  useEffect(() => {
-    if (isPlaying) {
-      startPlay();
-    }
-  }, [speed, isPlaying, startPlay]);
-
   const flowchart =
     example.algorithm === "RRT" ? RrtFlowchart : RrtStarFlowchart;
 
   const decision =
     planStep?.isPassed !== undefined
-      ? planStep?.isPassed
+      ? planStep.isPassed
         ? "Yes"
         : "No"
       : undefined;
@@ -547,14 +453,14 @@ export const RRTPlanning: React.FC<IRRTPlanningProps> = ({
       <div className={toolbarCss}>
         <StepPlayer
           onStep={onStep}
-          onPlay={onPlay}
-          onStop={onStop}
+          onPlay={player.play}
+          onStop={player.stop}
           onReset={onReset}
-          onSpeedToggle={onSpeedToggle}
-          speed={speed}
-          canStep={canStep && goal !== null}
-          canReset={!isPlaying}
-          isPlaying={isPlaying}
+          onSpeedToggle={player.toggleSpeed}
+          isFast={player.isFast}
+          canStep={canStep}
+          canReset={!player.isPlaying}
+          isPlaying={player.isPlaying}
         />
       </div>
       <div>{children}</div>
@@ -573,24 +479,23 @@ export const RRTPlanning: React.FC<IRRTPlanningProps> = ({
               renderOverlay={renderOverlay}
               renderAgent={renderAgent}
               agent={example.initialAgent}
-              isMovementEnabled={!rrtPlanner?.generator}
+              isMovementEnabled={!hasStarted}
               isSteering={example.turnRadius !== undefined}
-              onUpdate={onUpdate}
+              onUpdate={() => {}}
               onAgentMove={onAgentMove}
-              onFloorplanChange={onFloorplanChange}
+              onFloorplanChange={setFloorplanImage}
               onSelectPosition={handleClick}
               onDragPosition={handleDrag}
               tabIndex={0}
             />
           </div>
         </div>
-        <div>
-          <Mermaid>
-            {speed === 0 || !isPlaying
-              ? flowchart(planStep?.status, decision)
-              : flowchart()}
-          </Mermaid>
-        </div>
+        {/* Highlighting every step at full speed is too fast to follow */}
+        <Mermaid>
+          {!player.isFast || !player.isPlaying
+            ? flowchart(planStep?.status, decision)
+            : flowchart()}
+        </Mermaid>
       </div>
     </>
   );

@@ -18,7 +18,7 @@ graph TD;
 
 init("Start");
 start["Add 'start' position to the 'tree'.<br/>Set 'iteration' to 0."];
-iterationCheck{{"Is the 'iteration' count <br/>less than or equal to <br/>the 'maximum iterations'?"}};
+iterationCheck{{"Is the 'iteration' count <br/>less than <br/>the 'maximum iterations'?"}};
 randomConfig["Select a 'configuration' at random."];
 nearestNeighbour["Find the 'nearest node' in the 'tree'<br/> to the chosen 'configuration'."];
 extend["Model (simulate) the motion of the agent<br/>extending from the 'nearest node'<br/>towards the chosen 'configuration'<br/>until either a collision,<br/>or the 'maximum distance' is reached.<br/>Place a 'new node' here."];

@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { RRT, RRTStar, Status, type Edge, type IRRTStarOptions } from "./RRT";
+import {
+  RRT,
+  RRTStar,
+  type Status,
+  type Edge,
+  type IRRTStarOptions,
+} from "./RRT";
 import { findTreePath } from "./treePath";
 import {
   dubins2dConfig,
@@ -53,7 +59,7 @@ const scripted = (
       blocked(from, to) ? { isGoal: false } : { newNode: to, isGoal: false },
     connect: (from, to) => (blocked(from, to) ? undefined : {}),
     distance: dist,
-    maxIterations: points.length - 1,
+    maxIterations: points.length,
     radius,
   };
 };
@@ -182,6 +188,23 @@ describe("RRT*", () => {
       expect(detour(rrtStar)).toBeLessThan(1.1);
       expect(detour(rrtStar)).toBeLessThan(detour(rrt));
     });
+  });
+});
+
+describe.each([
+  ["RRT", RRT],
+  ["RRT*", RRTStar],
+] as const)("%s iteration limit", (_name, Planner) => {
+  it("runs exactly the maximum number of iterations before giving up", () => {
+    const points = [
+      { x: 1, y: 1 },
+      { x: 2, y: 2 },
+      { x: 3, y: 3 },
+    ];
+    const { result } = run(new Planner(scripted(points)), { x: 0, y: 0 });
+    expect(result.status).toBe("fail");
+    expect(result.i).toBe(3);
+    expect(result.nodes).toHaveLength(4);
   });
 });
 

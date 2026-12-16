@@ -5,18 +5,9 @@ import type { ISearch } from "../../algorithms/DiscreteSearch/search";
 import { searches } from "../../algorithms/DiscreteSearch/searchChoices";
 import { SimpleSelector } from "../../components/SimpleSelector/SimpleSelector";
 import { GraphSearch } from "./GraphSearch";
+import { SearchStrategy } from "./searchStrategy";
 import { css } from "@emotion/css";
 import type { GraphNode } from "../../dataStructures/Graph";
-
-export enum SearchStrategy {
-  DFS_LEFT = "dfs-left",
-  DFS_RIGHT = "dfs-right",
-  DFS_RANDOM = "dfs-random",
-  BFS = "bfs",
-  UNIFORM_COST = "uniform-cost",
-  BEST_FIRST = "best-first",
-  A_STAR = "a-star",
-}
 
 interface IExampleGraph {
   start: DrawnGraphNode;
@@ -172,9 +163,8 @@ export const SearchDemo: React.FC<ISearchDemoProps> = ({
   examples,
 }) => {
   const firstExample = Object.keys(examples)[0];
-  const [exampleGraph, setExampleGraph] = useState<IExampleGraph>(
-    examples[firstExample],
-  );
+  const [exampleName, setExampleName] = useState(firstExample);
+  const exampleGraph = examples[exampleName];
   const [start, setStart] = useState<DrawnGraphNode>(
     examples[firstExample].start,
   );
@@ -184,7 +174,7 @@ export const SearchDemo: React.FC<ISearchDemoProps> = ({
 
   const handleExampleChange = (example: string) => {
     const exampleGraph = examples[example];
-    setExampleGraph(exampleGraph);
+    setExampleName(example);
     setStart(exampleGraph.start);
     setGoal([...exampleGraph.goals][0]);
   };
@@ -265,6 +255,7 @@ export const SearchDemo: React.FC<ISearchDemoProps> = ({
         <hr />
       </div>
       <GraphSearch
+        key={`${exampleName}/${start.label}/${goal.label}`}
         search={search}
         graph={exampleGraph.graph}
         start={start}

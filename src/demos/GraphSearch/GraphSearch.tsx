@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useCallback } from "react";
+import type React from "react";
+import { useMemo, useRef, useState } from "react";
 
 import type {
   DrawnGraph,
@@ -15,22 +16,21 @@ import type {
   ISearch,
   SearchStepResult,
 } from "../../algorithms/DiscreteSearch/search";
-import { startResult } from "../../algorithms/DiscreteSearch/search";
+import { startResult, Status } from "../../algorithms/DiscreteSearch/search";
 import type { GraphNode, Edge } from "../../dataStructures/Graph";
 import { DataCollectionDiagram } from "../../components/DataCollectionDiagram/DataCollectionDiagram";
 import type { IMember } from "../../algorithms/DiscreteSearch/nodeSets";
 import { toolbarContainer } from "../../styles/toolbar";
+import { usePlayer } from "../../hooks/usePlayer";
 
 interface IGraphSearchProps {
   search: ISearch;
   graph: DrawnGraph;
   start: GraphNode;
   goals: Set<GraphNode>;
-  examples?: string[];
   heuristic?: (node: GraphNode) => number;
   width?: number;
   height?: number;
-  onExampleSelect?: (example: string) => void;
   children?: React.ReactNode;
 }
 
@@ -73,7 +73,85 @@ const convertCollectionMember = (member: IMember) => {
   };
 };
 
-export const GraphSearch: React.FC<IGraphSearchProps> = ({
+const getEdgeStyles = (graph: DrawnGraph, searchStep: SearchStepResult) => {
+  const edgeStyles = new Map<Edge, EdgeStyle>();
+
+  graph.forEach((node) => {
+    node.edges?.forEach((edge) => {
+      edgeStyles.set(edge, { stroke: "#999" });
+    });
+  });
+
+  // Edges out of the closed set use their default style
+  searchStep.closedSet?.forEach((node: GraphNode) => {
+    node.edges?.forEach((edge) => edgeStyles.delete(edge));
+  });
+
+  // The best path so far
+  const path = searchStep.getBestPath();
+  path.forEach((node, i) => {
+    const nextNode = path[i + 1];
+    node.edges?.forEach((edge) => {
+      if (nextNode && edge.destination === nextNode) {
+        edgeStyles.set(edge, { stroke: "#0f4" });
+      }
+    });
+  });
+
+  searchStep.neighbours?.forEach((edge) => {
+    edgeStyles.set(edge, { stroke: "red" });
+  });
+
+  return edgeStyles;
+};
+
+const getNodeStyles = (graph: DrawnGraph, searchStep: SearchStepResult) => {
+  const nodeStyles = new Map<GraphNode, NodeStyle>();
+
+  graph.forEach((node) => {
+    nodeStyles.set(node, { fill: "#eee", stroke: "#999" });
+  });
+
+  // Nodes in the closed set use their default style
+  searchStep.closedSet?.forEach((node: GraphNode) => nodeStyles.delete(node));
+
+  searchStep.openSet?.members().forEach((member) => {
+    nodeStyles.set(member.value, { fill: "#ccf", labelColor: "black" });
+  });
+
+  if (searchStep.currentNode !== null) {
+    nodeStyles.set(searchStep.currentNode, {
+      fill: "#44f",
+      labelColor: "white",
+    });
+  }
+
+  return nodeStyles;
+};
+
+const getStyledFlowchart = (search: ISearch, searchStep: SearchStepResult) => {
+  const sections = [search.flowchart?.mermaid ?? ""];
+
+  if (search.flowchart?.steps.has(searchStep.status)) {
+    sections.push(`style ${searchStep.status} stroke:#f66,stroke-width:2px`);
+    if (searchStep.choice !== undefined) {
+      const decisions = search.flowchart.decisions[searchStep.status];
+      if (decisions) {
+        const arrow = decisions[searchStep.choice ? "Yes" : "No"];
+        sections.push(`linkStyle ${arrow} stroke:#f66`);
+      }
+    }
+  }
+
+  return sections.join("\n");
+};
+
+const isFinished = (step: SearchStepResult) =>
+  step.status === Status.Goal || step.status === Status.NoPath;
+
+// Steps through a search on a graph. Remount (e.g. with a `key`) to search
+// with a different graph, start or goal.
+export const GraphSearch = ({
   search,
   graph,
   start,
@@ -82,246 +160,63 @@ export const GraphSearch: React.FC<IGraphSearchProps> = ({
   children,
   width = 720,
   height = 240,
-}) => {
-  const isGoal = useCallback((node: GraphNode) => goals.has(node), [goals]);
-  const [isRendering, setIsRendering] = useState(true);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [speed, setSpeed] = useState(0);
-  const [playInterval, setPlayInterval] = useState<number | undefined>();
-  const [canStep, setCanStep] = useState(true);
-  const [searchGenerator, setSearchGenerator] = useState(() =>
-    search.search(start, isGoal, heuristic),
-  );
+}: IGraphSearchProps) => {
+  const generator = useRef<Generator<SearchStepResult> | null>(null);
   const [searchStep, setSearchStep] = useState<SearchStepResult>(startResult);
-  const [nodeStyles, setNodeStyles] = useState<Map<GraphNode, NodeStyle>>(
-    () => new Map<GraphNode, NodeStyle>(),
-  );
-  const [edgeStyles, setEdgeStyles] = useState<Map<Edge, EdgeStyle>>(
-    () => new Map<Edge, EdgeStyle>(),
-  );
+  const canStep = !isFinished(searchStep);
 
-  const isStepInFlowchart = useCallback(
-    (candidateSearchStep: SearchStepResult | undefined) => {
-      return (
-        candidateSearchStep &&
-        search.flowchart?.steps.has(candidateSearchStep.status)
-      );
-    },
-    [search],
-  );
-
-  useEffect(() => {
-    setEdgeStyles((edgeStyles) => {
-      edgeStyles.clear();
-
-      graph.forEach((node) => {
-        node.edges?.forEach((edge) => {
-          edgeStyles.set(edge, {
-            stroke: "#999",
-          });
-        });
-      });
-
-      // Style the closed set
-      if (searchStep.closedSet !== undefined) {
-        searchStep.closedSet.forEach((node: GraphNode) => {
-          node.edges?.forEach((edge) => {
-            edgeStyles.delete(edge);
-          });
-        });
-      }
-
-      // Style the path
-      const path = searchStep.getBestPath();
-      path.forEach((node, i) => {
-        const nextIndex = i + 1;
-        const nextNode = i < path.length ? path[nextIndex] : null;
-
-        if (nextNode) {
-          node.edges?.forEach((edge) => {
-            if (edge.destination === nextNode) {
-              edgeStyles.set(edge, {
-                stroke: "#0f4",
-              });
-            }
-          });
-        }
-      });
-
-      // Style the neighbours
-      if (searchStep.neighbours !== undefined) {
-        searchStep.neighbours.forEach((edge) => {
-          edgeStyles.set(edge, {
-            stroke: "red",
-          });
-        });
-      }
-
-      return edgeStyles;
-    });
-
-    setNodeStyles((nodeStyles) => {
-      nodeStyles.clear();
-
-      graph.forEach((node) => {
-        nodeStyles.set(node, {
-          fill: "#eee",
-          stroke: "#999",
-        });
-      });
-
-      // Style the closed set
-      if (searchStep.closedSet !== undefined) {
-        searchStep.closedSet.forEach((node: GraphNode) => {
-          nodeStyles.delete(node);
-        });
-      }
-
-      // Style the open set
-      if (searchStep.openSet !== null) {
-        searchStep.openSet
-          .members()
-          .forEach((member: { value: GraphNode; rank?: number }) => {
-            nodeStyles.set(member.value, {
-              fill: "#ccf",
-              labelColor: "black",
-            });
-          });
-      }
-
-      // Currently Selected Node
-      if (searchStep.currentNode !== null) {
-        nodeStyles.set(searchStep.currentNode, {
-          fill: "#44f",
-          labelColor: "white",
-        });
-      }
-
-      return nodeStyles;
-    });
-  }, [searchStep, graph]);
-
-  const onStop = useCallback(() => {
-    setIsPlaying(false);
-    setPlayInterval((playInterval) => {
-      window.clearInterval(playInterval);
-      return undefined;
-    });
-  }, []);
-
-  const onReset = useCallback(() => {
-    onStop();
-    setSearchGenerator(search.search(start, isGoal, heuristic));
-    setSearchStep(startResult);
-    setCanStep(true);
-    setIsRendering(true);
-  }, [search, start, isGoal, heuristic, onStop]);
-
-  useEffect(() => {
-    onReset();
-  }, [graph, onReset]);
-
-  useEffect(() => {
-    setIsRendering(true);
-  }, [width, height]);
-
-  const onUpdate = (_dt: number) => {
-    //setIsRendering(false);
-  };
-
-  const onStep = useCallback(() => {
-    let nextSearchStep;
-    let isDone = false;
-    do {
-      const nextResult = searchGenerator.next();
-      if (nextResult.done) {
-        setCanStep(false);
-        isDone = true;
-        break;
-      }
-      nextSearchStep = nextResult.value;
-    } while (!isStepInFlowchart(nextSearchStep));
-
-    if (!isDone && nextSearchStep) {
-      setSearchStep(nextSearchStep);
-    }
-
-    setIsRendering(true);
-  }, [isStepInFlowchart, searchGenerator]);
-
-  const onPlay = () => {
-    if (canStep) {
-      setIsPlaying(true);
-      startPlay();
-    }
-  };
-
-  useEffect(() => {
-    if (!canStep && isPlaying) {
-      onStop();
-    }
-    return () => {
-      window.clearInterval(playInterval);
-    };
-  }, [canStep, isPlaying, onStop, playInterval]);
-
-  const startPlay = useCallback(() => {
-    setPlayInterval((playInterval) => {
-      if (playInterval !== undefined) {
-        window.clearInterval(playInterval);
-      }
-      return window.setInterval(
-        () => {
-          onStep();
-        },
-        speed === 0 ? 500 : 100,
-      );
-    });
-  }, [onStep, speed]);
-
-  const onSpeedToggle = () => {
-    setSpeed(1 - speed);
-  };
-
-  useEffect(() => {
-    if (isPlaying) {
-      startPlay();
-    }
-  }, [speed, isPlaying, startPlay]);
-
-  const chart = search.flowchart?.mermaid || "";
-  const styledChartSections = [chart];
-
-  if (isStepInFlowchart(searchStep)) {
-    styledChartSections.push(
-      `style ${searchStep?.status} stroke:#f66,stroke-width:2px`,
+  const onStep = () => {
+    generator.current ??= search.search(
+      start,
+      (node) => goals.has(node),
+      heuristic,
     );
-    if (searchStep?.choice !== undefined) {
-      const decisionKey = searchStep?.choice ? "Yes" : "No";
-      const decisions = search.flowchart?.decisions[searchStep?.status];
-      if (decisions) {
-        styledChartSections.push(
-          `linkStyle ${decisions[decisionKey]} stroke:#f66`,
-        );
-      }
-    }
-  }
 
-  const styledChart = styledChartSections.join("\n");
+    // Skip over sub-steps which aren't shown on the flowchart
+    let next = generator.current.next();
+    while (!next.done && !search.flowchart?.steps.has(next.value.status)) {
+      next = generator.current.next();
+    }
+    if (!next.done) {
+      setSearchStep(next.value);
+    }
+  };
+
+  const player = usePlayer({
+    onStep,
+    canStep,
+    slowInterval: 500,
+    fastInterval: 100,
+  });
+
+  const onReset = () => {
+    player.stop();
+    generator.current = null;
+    setSearchStep(startResult);
+  };
+
+  const nodeStyles = useMemo(
+    () => getNodeStyles(graph, searchStep),
+    [graph, searchStep],
+  );
+  const edgeStyles = useMemo(
+    () => getEdgeStyles(graph, searchStep),
+    [graph, searchStep],
+  );
 
   return (
     <div>
       <div className={toolbarCss}>
         <StepPlayer
           onStep={onStep}
-          onPlay={onPlay}
-          onStop={onStop}
+          onPlay={player.play}
+          onStop={player.stop}
           onReset={onReset}
-          onSpeedToggle={onSpeedToggle}
-          speed={speed}
+          onSpeedToggle={player.toggleSpeed}
+          isFast={player.isFast}
           canStep={canStep}
-          canReset={!isPlaying}
-          isPlaying={isPlaying}
+          canReset={!player.isPlaying}
+          isPlaying={player.isPlaying}
         />
       </div>
       <div>{children}</div>
@@ -336,23 +231,23 @@ export const GraphSearch: React.FC<IGraphSearchProps> = ({
               className={graphCss}
               width={width}
               height={height}
-              isAnimating={isRendering}
+              isAnimating
               graph={graph}
               nodeStyles={nodeStyles}
               edgeStyles={edgeStyles}
-              onUpdate={onUpdate}
+              onUpdate={() => {}}
             />
             {searchStep.openSet && (
               <DataCollectionDiagram
                 members={searchStep.openSet
-                  ?.members()
+                  .members()
                   .map(convertCollectionMember)}
-                dataType={searchStep.openSet?.dataType}
+                dataType={searchStep.openSet.dataType}
               />
             )}
           </div>
         </div>
-        <Mermaid>{styledChart}</Mermaid>
+        <Mermaid>{getStyledFlowchart(search, searchStep)}</Mermaid>
       </div>
     </div>
   );

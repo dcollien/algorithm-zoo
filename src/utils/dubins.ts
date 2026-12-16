@@ -243,8 +243,8 @@ export function dubinsShortestPath(
         path.segmentLengths = segmentLengths;
         path.type = type;
       }
-    } catch (err) {
-      // continue
+    } catch {
+      // this path type has no solution; try the next
     }
   }
 

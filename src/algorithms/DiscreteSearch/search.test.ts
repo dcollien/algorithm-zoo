@@ -7,7 +7,7 @@ import { droneGraph } from "../../demos/GraphSearch/droneGraph";
 import { droneGraphCosts } from "../../demos/GraphSearch/droneGraphCosts";
 import { binaryTree } from "../../demos/GraphSearch/binaryTree";
 import { directedGraph } from "../../demos/GraphSearch/directedGraph";
-import { SearchStrategy } from "../../demos/GraphSearch/SearchDemo";
+import { SearchStrategy } from "../../demos/GraphSearch/searchStrategy";
 
 const examples = { droneGraph, droneGraphCosts, binaryTree, directedGraph };
 

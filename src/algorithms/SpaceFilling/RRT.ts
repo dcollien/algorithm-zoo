@@ -100,7 +100,7 @@ export class RRT<Q> {
       i,
     };
 
-    while (i <= this.options.maxIterations) {
+    while (i < this.options.maxIterations) {
       yield {
         status: Status.IterationCheck,
         nodes,
@@ -221,7 +221,7 @@ export class RRT<Q> {
 
     let status = Status.GoalFound;
 
-    if (i > this.options.maxIterations) {
+    if (i >= this.options.maxIterations) {
       yield {
         status: Status.IterationCheck,
         nodes,
@@ -371,7 +371,7 @@ export class RRTStar<Q> extends RRT<Q> {
       i,
     };
 
-    while (i <= this.options.maxIterations) {
+    while (i < this.options.maxIterations) {
       yield {
         status: Status.IterationCheck,
         nodes,
@@ -534,7 +534,7 @@ export class RRTStar<Q> extends RRT<Q> {
 
     let status = Status.GoalFound;
 
-    if (i > this.options.maxIterations) {
+    if (i >= this.options.maxIterations) {
       yield {
         status: Status.IterationCheck,
         nodes,

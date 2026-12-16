@@ -28,8 +28,15 @@ export class Vect {
 
 export type VectLike = { x: number; y: number };
 
-const isPoint = (val: any): val is { x: number; y: number } => {
-  return typeof val === "object" && val.x !== undefined && val.y !== undefined;
+const isPoint = (val: unknown): val is { x: number; y: number } => {
+  return (
+    typeof val === "object" &&
+    val !== null &&
+    "x" in val &&
+    "y" in val &&
+    val.x !== undefined &&
+    val.y !== undefined
+  );
 };
 
 export const v = function (
@@ -112,8 +119,7 @@ v.angle = function (v1: VectLike) {
 };
 
 v.unit = function (v1: VectLike) {
-  let len;
-  len = v.len(v1);
+  const len = v.len(v1);
   return v(v1.x / len, v1.y / len);
 };
 

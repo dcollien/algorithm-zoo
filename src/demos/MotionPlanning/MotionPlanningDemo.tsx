@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { SimpleSelector } from "../../components/SimpleSelector/SimpleSelector";
 import { RRTPlanning } from "./RRTPlanning";
 import type { IAgent } from "../../components/Floorplan/Floorplan";
@@ -30,30 +30,36 @@ interface IMotionPlanningDemoProps {
   examples: IMotionPlanningExamples;
 }
 
-export const MotionPlanningDemo: React.FC<IMotionPlanningDemoProps> = ({
-  examples,
+// A number input which keeps whatever is typed, but only reports
+// positive whole numbers.
+const PositiveIntInput = ({
+  value,
+  onChange,
+}: {
+  value: number;
+  onChange: (value: number) => void;
 }) => {
-  const firstExample = Object.keys(examples)[0];
-  const [examplePlanner, setExamplePlanner] = useState<IExampleMotionPlan>(
-    examples[firstExample],
+  const [text, setText] = useState(String(value));
+  return (
+    <input
+      type="number"
+      min={1}
+      value={text}
+      onChange={(event) => {
+        setText(event.currentTarget.value);
+        const number = Number(event.currentTarget.value);
+        if (Number.isInteger(number) && number > 0) onChange(number);
+      }}
+      className={inputCss}
+    />
   );
-  const [maxExplorationDistance, setMaxExplorationDistance] =
-    useState<number>(20);
-  const [maxIterations, setMaxIterations] = useState<number>(1000);
+};
 
-  const handleExampleChange = (example: string) => {
-    setExamplePlanner(examples[example]);
-  };
-
-  const handleDistanceChange = (event: React.FormEvent<HTMLInputElement>) => {
-    setMaxExplorationDistance(Number.parseInt(event.currentTarget.value));
-  };
-
-  const handleMaxIterationsChange = (
-    event: React.FormEvent<HTMLInputElement>,
-  ) => {
-    setMaxIterations(Number.parseInt(event.currentTarget.value));
-  };
+export const MotionPlanningDemo = ({ examples }: IMotionPlanningDemoProps) => {
+  const [exampleName, setExampleName] = useState(Object.keys(examples)[0]);
+  const example = examples[exampleName];
+  const [maxExplorationDistance, setMaxExplorationDistance] = useState(20);
+  const [maxIterations, setMaxIterations] = useState(1000);
 
   return (
     <div>
@@ -62,12 +68,13 @@ export const MotionPlanningDemo: React.FC<IMotionPlanningDemoProps> = ({
         <br />
         <SimpleSelector
           examples={Object.keys(examples)}
-          onSelect={handleExampleChange}
+          onSelect={setExampleName}
         />
         <hr />
       </div>
       <RRTPlanning
-        example={examplePlanner}
+        key={exampleName}
+        example={example}
         maxExplorationDistance={maxExplorationDistance}
         maxIterations={maxIterations}
         neighbourhoodRadius={2 * maxExplorationDistance}
@@ -75,20 +82,16 @@ export const MotionPlanningDemo: React.FC<IMotionPlanningDemoProps> = ({
         <div className={inputGridCss}>
           <div>Maximum exploration distance per iteration:</div>
           <div>
-            <input
-              type="number"
+            <PositiveIntInput
               value={maxExplorationDistance}
-              onChange={handleDistanceChange}
-              className={inputCss}
+              onChange={setMaxExplorationDistance}
             />
           </div>
           <div>Maximum iterations:</div>
           <div>
-            <input
-              type="number"
+            <PositiveIntInput
               value={maxIterations}
-              onChange={handleMaxIterationsChange}
-              className={inputCss}
+              onChange={setMaxIterations}
             />
           </div>
         </div>
@@ -98,9 +101,8 @@ export const MotionPlanningDemo: React.FC<IMotionPlanningDemoProps> = ({
         </p>
         <p>
           Click on the environment to place a goal location (and drag to change
-          direction), then run the {examplePlanner.algorithm} algorithm. You
-          will need to reset the algorithm before changing the goal or agent
-          position.
+          direction), then run the {example.algorithm} algorithm. You will need
+          to reset the algorithm before changing the goal or agent position.
         </p>
       </RRTPlanning>
     </div>

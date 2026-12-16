@@ -7,7 +7,7 @@ mermaid.initialize({
   fontFamily: "'Roboto', 'Helvetica Neue', 'Helvetica', 'Arial', sans-serif",
   // Labels use explicit <br/> line breaks; don't let mermaid re-wrap them.
   markdownAutoWrap: false,
-  flowchart: { wrappingWidth: 1000, useMaxWidth: false },
+  flowchart: { wrappingWidth: 1000 },
 });
 
 interface IMermaidProps {
@@ -35,5 +35,11 @@ export const Mermaid = ({ children }: IMermaidProps) => {
     };
   }, [baseId, children]);
 
-  return <div dangerouslySetInnerHTML={{ __html: svg }} />;
+  // In a flex row, shrink to share the row (down to 360px) before wrapping
+  return (
+    <div
+      style={{ flex: "1 1 360px", minWidth: 0 }}
+      dangerouslySetInnerHTML={{ __html: svg }}
+    />
+  );
 };

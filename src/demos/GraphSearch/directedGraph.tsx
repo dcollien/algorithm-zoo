@@ -1,7 +1,7 @@
 import type { DrawnGraphNode } from "../../components/Graph/Graph";
 import type { GraphNode } from "../../dataStructures/Graph";
 import { euclidean } from "../../algorithms/DiscreteSearch/heuristics";
-import { SearchStrategy } from "./SearchDemo";
+import { SearchStrategy } from "./searchStrategy";
 import { parseGraph } from "../../components/Graph/graphParser";
 
 const graphDefinition = `

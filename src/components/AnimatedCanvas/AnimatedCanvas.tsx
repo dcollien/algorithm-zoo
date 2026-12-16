@@ -1,5 +1,5 @@
-import type { HTMLAttributes } from "react";
-import React, { useRef, useEffect, useMemo, useImperativeHandle } from "react";
+import type { HTMLAttributes, Ref } from "react";
+import React, { useRef, useEffect, useImperativeHandle } from "react";
 
 type UpdateHandler = (dt: number) => void;
 type ContextRenderer = (ctx: CanvasRenderingContext2D) => void;
@@ -10,20 +10,15 @@ export interface IAnimatedCanvasProps extends HTMLAttributes<HTMLCanvasElement> 
   onFrame: UpdateHandler;
   render: ContextRenderer;
   isAnimating?: boolean;
-
-  ref?: React.RefObject<HTMLCanvasElement>;
+  ref?: Ref<HTMLCanvasElement>;
 }
 
 class Runtime {
   update?: UpdateHandler;
   redraw?: () => void;
-  isAnimating: boolean;
+  isAnimating = false;
   frameRequest?: number;
-  lastStep?: number;
-
-  constructor() {
-    this.isAnimating = false;
-  }
+  lastStep = 0;
 
   run() {
     if (this.isAnimating) {
@@ -49,44 +44,63 @@ class Runtime {
 
   step() {
     const now = Date.now();
-    const dt = (now - this.lastStep!) / 1000;
+    const dt = (now - this.lastStep) / 1000;
     this.lastStep = now;
-    this.update && this.update(dt);
-    this.redraw && this.redraw();
+    this.update?.(dt);
+    this.redraw?.();
   }
 }
 
-const _AnimatedCanvas = React.forwardRef<
-  HTMLCanvasElement,
-  IAnimatedCanvasProps
->(({ width, height, onFrame, render, isAnimating = true, ...props }, ref) => {
+// A canvas which calls `onFrame` and `render` every animation frame.
+// `render` draws in CSS pixels; the canvas is scaled up on high-DPI screens.
+const AnimatedCanvasInner = ({
+  width,
+  height,
+  onFrame,
+  render,
+  isAnimating = true,
+  ref,
+  style,
+  ...props
+}: IAnimatedCanvasProps) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   useImperativeHandle(ref, () => canvasRef.current as HTMLCanvasElement);
 
-  const runtime = useMemo(() => new Runtime(), []);
+  const runtime = useRef(new Runtime());
+  const pixelRatio = window.devicePixelRatio || 1;
 
   useEffect(() => {
     const ctx = canvasRef.current?.getContext("2d");
-    runtime.redraw = () => ctx && render(ctx);
-  }, [runtime, render]);
+    runtime.current.redraw = () => {
+      if (!ctx) return;
+      ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+      render(ctx);
+    };
+  }, [render, pixelRatio]);
 
   useEffect(() => {
-    runtime.update = onFrame;
-  }, [runtime, onFrame]);
+    runtime.current.update = onFrame;
+  }, [onFrame]);
 
-  // when the runtime, or isAnimating flag changes, start/stop the runtime
   useEffect(() => {
+    const current = runtime.current;
     if (isAnimating) {
-      runtime?.run();
+      current.run();
     } else {
-      runtime?.stop();
+      current.stop();
     }
-    return () => runtime?.stop();
-  }, [runtime, isAnimating]);
+    return () => current.stop();
+  }, [isAnimating]);
 
   return (
-    <canvas width={width} height={height} ref={canvasRef} {...props}></canvas>
+    <canvas
+      width={Math.round(width * pixelRatio)}
+      height={Math.round(height * pixelRatio)}
+      style={{ width, height, ...style }}
+      ref={canvasRef}
+      {...props}
+    />
   );
-});
+};
 
-export const AnimatedCanvas = React.memo(_AnimatedCanvas);
+export const AnimatedCanvas = React.memo(AnimatedCanvasInner);

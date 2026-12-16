@@ -3,7 +3,7 @@ import type {
   MouseEventHandler,
   KeyboardEventHandler,
 } from "react";
-import React, { useEffect, useState, useReducer, useRef } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { css } from "@emotion/css";
 import { AnimatedCanvas } from "../AnimatedCanvas/AnimatedCanvas";
 import type { VectLike } from "../../utils/vector";
@@ -83,7 +83,7 @@ interface IStateRepresentation {
 
 interface IAction {
   action: Action;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 interface IReset extends IAction {
@@ -508,13 +508,11 @@ const getInitialState: (
   isSteering,
 });
 
-const initializer = (initialState: IStateRepresentation) => {
-  return new State(initialState);
-};
-
-const reducer = (state: IState, action: IAction) => {
-  return state.reduceAction(action);
-};
+// The simulation mutates the agent, so give it its own copy.
+const copyAgent = (agent: IAgent): IAgent => ({
+  ...agent,
+  position: { ...agent.position },
+});
 
 export type UpdateFunc = (dt: number) => void;
 export type ChangeFloorplanFunc = (floorplan: ImageData) => void;
@@ -557,66 +555,83 @@ export const Floorplan: React.FC<IFloorplanProps> = ({
   onSelectPosition,
   onDragPosition,
   onReleasePosition,
+  onKeyDown: onKeyDownProp,
+  onKeyUp: onKeyUpProp,
   ...props
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [image, setImage] = useState<HTMLImageElement | null>(null);
-  const [isImageUpdateRequired, setIsImageUpdateRequired] =
-    useState<boolean>(true);
-
-  useEffect(() => {
-    const img = new Image();
-    img.onload = () => {
-      setImage(img);
-      setIsImageUpdateRequired(true);
-    };
-    img.src = imageUrl;
-  }, [imageUrl]);
-
-  const width = image?.width || 0;
-  const height = image?.height || 0;
-
   const [isFocussed, setIsFocussed] = useState<boolean>(true);
   const [dragStart, setDragStart] = useState<{ x: number; y: number } | null>(
     null,
   );
-  const [state, dispatch] = useReducer(
-    reducer,
-    getInitialState(agent, isSteering),
-    initializer,
+
+  // The agent simulation is advanced every animation frame, outside of
+  // React's rendering, so it lives in one long-lived mutable object.
+  const [state] = useState(
+    () => new State(getInitialState(copyAgent(agent), isSteering)),
   );
-
-  const onFocus = () => {
-    setIsFocussed(true);
-  };
-
-  const onBlur = () => {
-    setIsFocussed(false);
+  const dispatch = (action: IAction) => {
+    state.reduceAction(action);
   };
 
   useEffect(() => {
-    dispatch({
+    let isCancelled = false;
+    const img = new Image();
+    img.onload = () => {
+      if (isCancelled) return;
+
+      // Read the pixels for collision detection from a separate canvas,
+      // independent of what's drawn on screen
+      const canvas = document.createElement("canvas");
+      canvas.width = img.width;
+      canvas.height = img.height;
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      if (!ctx) return;
+      ctx.drawImage(img, 0, 0);
+      const floorplan = ctx.getImageData(0, 0, img.width, img.height);
+
+      state.reduceAction({ action: Action.CHANGE_FLOORPLAN, floorplan });
+      setImage(img);
+      onFloorplanChange?.(floorplan);
+    };
+    img.src = imageUrl;
+    return () => {
+      isCancelled = true;
+    };
+  }, [imageUrl, onFloorplanChange, state]);
+
+  const width = image?.width || 0;
+  const height = image?.height || 0;
+
+  useEffect(() => {
+    state.reduceAction({
       action: Action.RESET,
-      initialState: getInitialState(agent, isSteering),
+      initialState: {
+        ...getInitialState(copyAgent(agent), isSteering),
+        floorplan: state.getFloorplan(),
+        isMovementEnabled: state.state.isMovementEnabled,
+      },
     });
-    setIsImageUpdateRequired(true);
-  }, [agent, isSteering]);
+  }, [agent, isSteering, state]);
 
   useEffect(() => {
-    dispatch({
+    state.reduceAction({
       action: Action.CHANGE_SETTING,
       isMovementEnabled: isMovementEnabled,
     });
-  }, [isMovementEnabled]);
+  }, [isMovementEnabled, state]);
 
   useEffect(() => {
+    const onFocus = () => setIsFocussed(true);
+    const onBlur = () => setIsFocussed(false);
     window.addEventListener("focus", onFocus);
     window.addEventListener("blur", onBlur);
     return () => {
       window.removeEventListener("focus", onFocus);
       window.removeEventListener("blur", onBlur);
     };
-  });
+  }, []);
 
   const handleUpdate = (dt: number) => {
     handleStateUpdate(dt, state, dispatch, onAgentMove);
@@ -631,10 +646,9 @@ export const Floorplan: React.FC<IFloorplanProps> = ({
         x: event.clientX - rect.left,
         y: event.clientY - rect.top,
       };
-      onSelectPosition && onSelectPosition(position);
+      onSelectPosition?.(position);
       setDragStart(position);
     }
-    props.onClick && props.onClick(event);
   };
 
   const onMouseMove: MouseEventHandler<HTMLCanvasElement> = (event) => {
@@ -643,15 +657,13 @@ export const Floorplan: React.FC<IFloorplanProps> = ({
     const rect = canvasRef.current?.getBoundingClientRect();
 
     if (rect) {
-      onDragPosition &&
-        onDragPosition({
-          x1: dragStart.x,
-          y1: dragStart.y,
-          x2: event.clientX - rect.left,
-          y2: event.clientY - rect.top,
-        });
+      onDragPosition?.({
+        x1: dragStart.x,
+        y1: dragStart.y,
+        x2: event.clientX - rect.left,
+        y2: event.clientY - rect.top,
+      });
     }
-    props.onClick && props.onClick(event);
   };
 
   const onMouseUp: MouseEventHandler<HTMLCanvasElement> = (event) => {
@@ -660,27 +672,25 @@ export const Floorplan: React.FC<IFloorplanProps> = ({
     const rect = canvasRef.current?.getBoundingClientRect();
 
     if (rect) {
-      onReleasePosition &&
-        onReleasePosition({
-          x1: dragStart.x,
-          y1: dragStart.y,
-          x2: event.clientX - rect.left,
-          y2: event.clientY - rect.top,
-        });
+      onReleasePosition?.({
+        x1: dragStart.x,
+        y1: dragStart.y,
+        x2: event.clientX - rect.left,
+        y2: event.clientY - rect.top,
+      });
     }
 
     setDragStart(null);
-    props.onClick && props.onClick(event);
   };
 
   const onKeyDown: KeyboardEventHandler<HTMLDivElement> = (event) => {
     event.stopPropagation();
-    props.onKeyDown && props.onKeyDown(event);
+    onKeyDownProp?.(event);
     handleKeyBindings(event, dispatch);
   };
 
   const onKeyUp: KeyboardEventHandler<HTMLDivElement> = (event) => {
-    props.onKeyUp && props.onKeyUp(event);
+    onKeyUpProp?.(event);
     handleKeyBindings(event, dispatch);
   };
 
@@ -708,15 +718,6 @@ export const Floorplan: React.FC<IFloorplanProps> = ({
 
     if (image) {
       ctx.drawImage(image, 0, 0);
-      if (isImageUpdateRequired && width > 0 && height > 0) {
-        const floorplan = ctx.getImageData(0, 0, width, height);
-        onFloorplanChange && onFloorplanChange(floorplan);
-        dispatch({
-          action: Action.CHANGE_FLOORPLAN,
-          floorplan,
-        });
-        setIsImageUpdateRequired(false);
-      }
     }
 
     renderOverlay(ctx, state);
@@ -743,6 +744,7 @@ export const Floorplan: React.FC<IFloorplanProps> = ({
     <div className={floorplanCss} onKeyDown={onKeyDown} onKeyUp={onKeyUp}>
       <div>
         <AnimatedCanvas
+          {...props}
           ref={canvasRef}
           width={width}
           height={height}
@@ -752,7 +754,6 @@ export const Floorplan: React.FC<IFloorplanProps> = ({
           onMouseDown={onMouseDown}
           onMouseUp={onMouseUp}
           onMouseMove={onMouseMove}
-          {...props}
         />
       </div>
       <div>

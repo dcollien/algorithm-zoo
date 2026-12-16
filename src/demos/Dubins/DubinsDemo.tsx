@@ -30,6 +30,7 @@ const drawPose = (
 };
 
 const render = (ctx: CanvasRenderingContext2D) => {
+  ctx.clearRect(0, 0, 640, 480);
   ctx.strokeStyle = "black";
   ctx.beginPath();
   ctx.moveTo(start.x, start.y);

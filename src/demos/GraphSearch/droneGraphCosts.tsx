@@ -1,7 +1,7 @@
 import type { DrawnGraphNode } from "../../components/Graph/Graph";
 import { euclidean } from "../../algorithms/DiscreteSearch/heuristics";
 import type { GraphNode } from "../../dataStructures/Graph";
-import { SearchStrategy } from "./SearchDemo";
+import { SearchStrategy } from "./searchStrategy";
 
 const a: DrawnGraphNode = {
   label: "A",
